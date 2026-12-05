@@ -372,22 +372,38 @@
       });
     }
 
-    function renderWeekChart(monday, plannedDays) {
+    function renderWeekChart(monday, routines, plannedDays) {
       weekChartGrid.replaceChildren();
 
       for (var day = 0; day < 6; day += 1) {
         var date = new Date(monday);
         date.setDate(monday.getDate() + day);
         var dateKey = getDateKey(date);
+        var dayTasks = tasksByDate[dateKey] || [];
+        var recurringTasks = dayTasks.filter(function (task) { return !!task.routineId; });
+        var individualTasks = dayTasks.filter(function (task) { return !task.routineId; });
+        var scheduledRoutines = routines.filter(function (routine) {
+          return isRoutineScheduledOnDate(routine, date);
+        });
+        var plannedRecurringCount = Math.max(scheduledRoutines.length, recurringTasks.length);
+        var completedRecurringCount = Math.min(plannedRecurringCount, recurringTasks.filter(function (task) {
+          return task.completed;
+        }).length);
+        var totalTaskCount = plannedRecurringCount + individualTasks.length;
+        var completedTaskCount = completedRecurringCount + individualTasks.filter(function (task) {
+          return task.completed;
+        }).length;
         var isPlanned = plannedDays.some(function (plannedDate) {
           return getDateKey(plannedDate) === dateKey;
         });
         var isComplete = isDayComplete(date);
         var completionRate = isComplete ? 100 : 0;
         var weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date);
-        var description = isPlanned
+        var dayDescription = isPlanned
           ? (isComplete ? 'Dia planejado e concluído.' : 'Dia planejado, mas não concluído.')
           : 'Dia não planejado; conta como não concluído.';
+        var taskDescription = completedTaskCount + ' de ' + totalTaskCount + ' tarefas concluídas.';
+        var description = taskDescription + ' ' + dayDescription;
 
         var dayColumn = document.createElement('div');
         dayColumn.className = 'report-week-chart-day';
@@ -422,11 +438,17 @@
         var value = document.createElement('span');
         value.className = 'report-week-chart-value';
         value.setAttribute('aria-hidden', 'true');
-        value.textContent = isComplete ? 'Feito' : (isPlanned ? 'Pendente' : 'Sem plano');
+        value.textContent = completedTaskCount + '/' + totalTaskCount;
+
+        var status = document.createElement('span');
+        status.className = 'report-week-chart-status';
+        status.setAttribute('aria-hidden', 'true');
+        status.textContent = isComplete ? 'Feito' : (isPlanned ? 'Pendente' : 'Sem plano');
 
         dayColumn.appendChild(dayLabel);
         dayColumn.appendChild(bar);
         dayColumn.appendChild(value);
+        dayColumn.appendChild(status);
         weekChartGrid.appendChild(dayColumn);
       }
     }
@@ -457,7 +479,7 @@
       feedback.hidden = false;
       if (freezesContainer) freezesContainer.style.display = hasMonthTasks ? 'flex' : 'none';
       if (showWeeklyReport) {
-        renderWeekChart(monday, plannedDays);
+        renderWeekChart(monday, routines, plannedDays);
       } else {
         weekChartGrid.replaceChildren();
       }
