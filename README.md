@@ -7,10 +7,13 @@ Blue Day é um aplicativo mobile de organização pessoal que ajuda a planejar t
 O projeto foi desenvolvido com HTML, JavaScript e Apache Cordova, utilizando uma interface baseada no Framework7 para oferecer uma experiência semelhante à de um aplicativo nativo no Android.
 
 <div align="center">
-##INTERFACES
-<img width="276" height="473" alt="image" src="https://github.com/user-attachments/assets/686d834e-4a0d-4f97-b499-28e5cb7e0ef1" />
-<img width="274" height="472" alt="image" src="https://github.com/user-attachments/assets/a195d3fe-8437-4827-8c72-a2ae98b2f2db" />
-<img width="273" height="474" alt="image" src="https://github.com/user-attachments/assets/25f34326-dc95-44d4-a794-3bd3bcdf7d69" />
+
+## INTERFACES
+
+| | | |
+| :---: | :---: | :---: |
+| <img width="276" height="473" alt="image" src="https://github.com/user-attachments/assets/686d834e-4a0d-4f97-b499-28e5cb7e0ef1" /> | <img width="274" height="472" alt="image" src="https://github.com/user-attachments/assets/a195d3fe-8437-4827-8c72-a2ae98b2f2db" /> | <img width="273" height="474" alt="image" src="https://github.com/user-attachments/assets/25f34326-dc95-44d4-a794-3bd3bcdf7d69" /> |
+
 </div>
 
 ## Visão geral
