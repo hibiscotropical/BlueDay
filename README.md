@@ -1,6 +1,8 @@
 # Blue Day
 
-Blue Day é um aplicativo mobile para organização diária de tarefas, com foco em produtividade pessoal, acompanhamento do progresso e planejamento por calendário. A aplicação permite criar tarefas por dia, definir horários para sua realização, marcá-las como concluídas, acompanhar o desempenho semanal e personalizar o perfil do usuário.
+**Versão oficial atual: 1.0.9 para Android.**
+
+Blue Day é um aplicativo mobile de organização pessoal que ajuda a planejar tarefas, acompanhar hábitos e manter uma rotina consistente. O usuário pode criar tarefas por data, configurar atividades recorrentes, definir horários e prazos, marcar tarefas como concluídas e acompanhar seu progresso.
 
 O projeto foi desenvolvido com HTML, JavaScript e Apache Cordova, utilizando uma interface baseada no Framework7 para oferecer uma experiência semelhante à de um aplicativo nativo no Android.
 
@@ -14,7 +16,10 @@ Além disso, o app inclui:
 - lista de tarefas por dia, com definição de horários;
 - lista de tarefas padrão (rotina), com definição de dias e horários;
 - acompanhamento de tarefas pendentes e concluídas;
-- relatório semanal de desempenho;
+- relatório semanal com frequência dos seis dias, de segunda a sábado;
+- recompensa de um congelamento de sequência quando a frequência semanal supera 80%;
+- temas claro e escuro, com paleta azul;
+- alertas sonoros para prazos próximos e notificações gerais;
 - perfil personalizado com avatar;
 - configurações de notificações;
 - backup protegido por senha.
@@ -36,15 +41,17 @@ As tarefas são salvas localmente no dispositivo, de forma persistente, para que
 
 ### 2. Relatório de desempenho
 
-Na página de relatório, o usuário pode visualizar uma visão consolidada do progresso ao longo da semana e do mês.
+Na página de relatório, o calendário permite consultar o histórico mensal. O resumo semanal é exibido no sábado e considera os seis dias da rotina, de segunda a sábado. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
 
-Esse módulo calcula:
+O relatório apresenta:
 
 - dias concluídos na semana;
+- percentual de frequência semanal;
 - sequência atual de dias com produtividade;
-- feedback visual sobre o desempenho geral.
+- gráfico diário de tarefas concluídas;
+- feedback motivacional e, ao superar 80% de frequência, um congelamento de um dia para proteger a sequência.
 
-Essa funcionalidade ajuda a manter uma rotina mais consistente e a identificar padrões de produtividade.
+O congelamento é concedido uma única vez por semana quando o resultado supera 80% (por exemplo, 5 de 6 dias concluídos).
 
 ### 3. Perfil e personalização
 
@@ -52,6 +59,7 @@ A área de configurações permite:
 
 - escolher um nome de usuário;
 - selecionar um avatar entre opções predefinidas;
+- escolher entre os temas claro e escuro;
 - controlar as notificações do app.
 
 A personalização torna a experiência mais amigável e mantém a aplicação vinculada ao perfil do usuário.
@@ -64,7 +72,9 @@ O aplicativo pode enviar lembretes para reforçar a organização do dia. Nas co
 - resumo diário;
 - teste manual de notificação.
 
-Essas opções dependem das permissões concedidas ao aplicativo no sistema operacional e do plugin de notificações do Cordova.
+Os prazos de tarefas recebem um alerta sonoro 15 minutos antes do término. O Blue Day usa `Red.mp3` para esses alertas e `Msn.mp3` como som padrão das notificações gerais do aplicativo. Esses sons não alteram a configuração global de notificações do Android.
+
+As notificações dependem das permissões concedidas ao aplicativo no sistema operacional e do plugin de notificações do Cordova.
 
 ### 5. Backup e restauração de dados
 
