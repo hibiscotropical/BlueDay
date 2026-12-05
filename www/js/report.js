@@ -397,7 +397,9 @@
           return getDateKey(plannedDate) === dateKey;
         });
         var isComplete = isDayComplete(date);
-        var completionRate = isComplete ? 100 : 0;
+        var completionRate = totalTaskCount > 0
+          ? Math.round((completedTaskCount / totalTaskCount) * 100)
+          : 0;
         var weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date);
         var dayDescription = isPlanned
           ? (isComplete ? 'Dia planejado e concluído.' : 'Dia planejado, mas não concluído.')
