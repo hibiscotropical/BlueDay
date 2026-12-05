@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="br.com.daylist" version="1.0.8" android-versionCode="10025" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+<widget id="br.com.daylist" version="1.0.9" android-versionCode="10029" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
     <name>Blue Day</name>
     <description>
         Um simples app de organizar as suas tarefas por dias da semana, com a possibilidade de adicionar, remover e marcar como concluídas.
@@ -13,10 +13,14 @@
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <platform name="android">
-    <config-file parent="/*" target="AndroidManifest.xml">
-        <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-        <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-        <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    </config-file>
-</platform>
+        <resource-file src="res/raw/red.mp3" target="app/src/main/res/raw/red.mp3" />
+        <resource-file src="res/raw/msn.mp3" target="app/src/main/res/raw/msn.mp3" />
+        <config-file parent="/*" target="AndroidManifest.xml">
+            <!-- Permissão para enviar notificações (Android 13+) -->
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <!-- Permissões para disparar alarmes exatos nas horas agendadas (Android 12+) -->
+            <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+            <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+        </config-file>
+    </platform>
 </widget>

@@ -4,9 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#123b46">
+    <meta name="theme-color" content="#102b46">
     <title>Configurações</title>
     <link rel="stylesheet" href="lib/framework7-bundle.min.css">
     <link rel="stylesheet" href="css/personalizado.css">
@@ -96,6 +96,29 @@
                         <section class="settings-accordions" aria-label="Opções de configuração">
                             <details class="settings-accordion">
                                 <summary>
+                                    <i class="mdi mdi-palette-outline" aria-hidden="true"></i>
+                                    <span>Aparência</span>
+                                    <span class="settings-chevron" aria-hidden="true">
+                                        <i class="mdi mdi-chevron-down"></i>
+                                    </span>
+                                </summary>
+                                <div class="settings-accordion-content">
+                                    <fieldset class="settings-theme-options">
+                                        <legend>Tema do aplicativo</legend>
+                                        <label>
+                                            <input type="radio" name="settings-theme" value="light">
+                                            Claro
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="settings-theme" value="dark">
+                                            Escuro
+                                        </label>
+                                    </fieldset>
+                                </div>
+                            </details>
+
+                            <details class="settings-accordion">
+                                <summary>
                                     <i class="mdi mdi-bell" aria-hidden="true"></i>
                                     <span>Notificações</span>
                                     <span class="settings-chevron" aria-hidden="true">
@@ -106,6 +129,7 @@
                                     <label><input type="checkbox" data-notification-setting="taskReminders">
                                         Lembretes de tarefas</label>
                                     <p>Enviado todos os dias às 9h.</p>
+                                    <p>Tarefas com prazo recebem um alerta sonoro 15 minutos antes do término.</p>
                                     <label><input type="checkbox" data-notification-setting="dailySummary">
                                         Resumo diário</label>
                                     <p>Enviado todos os dias às 20h. Abra o app para consultar as tarefas concluídas e pendentes.</p>
@@ -157,7 +181,7 @@
         <strong>Tarefas Recorrentes:</strong> Ao escolher a opção <em>Regular</em>, você pode configurar a repetição por dias da semana, dias do mês (1 a 31) ou meses específicos.
       </li>
       <li>
-        <strong>Lembretes Automáticos:</strong> Ao definir um horário ou prazo de término, o aplicativo envia uma notificação 15 minutos antes.
+        <strong>Lembretes Automáticos:</strong> Ao definir um horário ou prazo de término, o aplicativo envia uma notificação com som 15 minutos antes.
       </li>
       <li>
         <strong>Marcar Conclusão:</strong> Para manter a precisão do seu histórico, tarefas só podem ser marcadas como concluídas no dia atual.
@@ -184,3 +208,4 @@
     <script type="text/javascript" src="js/routes.js"></script>
     <script src="cordova.js"></script>
 </body>
+</html>

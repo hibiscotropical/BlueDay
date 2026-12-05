@@ -109,6 +109,10 @@
     if (appRoot) {
       appRoot.classList.toggle('app-light-theme', theme === 'light');
     }
+    var themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute('content', theme === 'light' ? '#f3f8fc' : '#102b46');
+    }
   }
 
   function saveSettings(settings) {
@@ -621,7 +625,11 @@
         title: notification.title,
         text: notification.text,
         trigger: { every: { hour: notification.hour, minute: 0 } },
-        androidAllowWhileIdle: true
+        androidAllowWhileIdle: true,
+        androidChannelId: 'daylist_default_msn_v1',
+        androidChannelName: 'Notificações do Blue Day',
+        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        sound: 'res://msn'
       }, function (result) {
         if (result === false) {
           handleSchedulingFailure();
@@ -661,7 +669,11 @@
           title: 'Teste do Blue Day',
           text: 'As notificações do aplicativo estão funcionando.',
           trigger: { in: 5, unit: 'second' },
-          androidAllowWhileIdle: true
+          androidAllowWhileIdle: true,
+          androidChannelId: 'daylist_default_msn_v1',
+          androidChannelName: 'Notificações do Blue Day',
+          androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+          sound: 'res://msn'
         }, function (result) {
           if (result === false) {
             showError('O Android não conseguiu agendar a notificação de teste.');

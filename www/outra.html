@@ -4,9 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#123b46">
+    <meta name="theme-color" content="#102b46">
     <title>Relatório</title>
     <link rel="stylesheet" href="lib/framework7-bundle.min.css">
     <link rel="stylesheet" href="css/personalizado.css">
@@ -52,12 +52,12 @@
                                 Adicionar tarefa
                             </button>
                         </section><br>
-                        <div class="report-freezes">
+                        <div class="report-freezes" aria-label="Congelamentos disponíveis">
    <span>Congelamentos: </span><strong class="report-freeze-count">0</strong>
 </div>
                         <section class="report-stats" aria-label="Resumo de atividade">
                             <article class="report-stat-card report-completed-card">
-                                <h2>Dias Concluídos na Semana</h2>
+                                <h2>Dias concluídos na semana</h2>
                                 <div class="report-completed-value">
                                     <strong class="report-completed-count">0</strong>
                                     <span class="report-completed-total">/ 6</span>
@@ -72,12 +72,17 @@
                                 <i class="mdi mdi-fire" aria-hidden="true"></i>                            </article>
                         </section>
 
-                        <section class="report-feedback" aria-label="Feedback do desempenho">
-                            <h2>Feedback</h2>
-                            <div class="report-mood" aria-hidden="true">
-                                <i class="mdi mdi-emoticon-outline"></i>
-                            </div>
-                            <h3 class="report-performance-title">Desempenho: Vamos começar!</h3>
+                        <section class="report-week-chart" aria-labelledby="report-week-chart-title" hidden>
+                            <h2 id="report-week-chart-title">Frequência semanal por dia</h2>
+                            <p class="report-week-chart-caption">
+                                Os seis dias entram no cálculo. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
+                            </p>
+                            <div class="report-week-chart-grid" role="group"
+                                aria-label="Gráfico de frequência de cada dia da semana"></div>
+                        </section>
+
+                        <section class="report-feedback" aria-label="Mensagem motivacional"
+                            aria-live="polite" aria-atomic="true">
                             <p class="report-performance-message"></p>
                         </section>
                     </main>

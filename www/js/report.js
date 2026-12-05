@@ -21,22 +21,22 @@
     var completedTotal = pageRoot.querySelector('.report-completed-total');
     var progressRing = pageRoot.querySelector('.report-progress-ring');
     var streakCount = pageRoot.querySelector('.report-streak-count');
-    var mood = pageRoot.querySelector('.report-mood');
-    var moodIcon = mood && mood.querySelector('.mdi');
-    var performanceTitle = pageRoot.querySelector('.report-performance-title');
+    var weekChart = pageRoot.querySelector('.report-week-chart');
+    var weekChartGrid = pageRoot.querySelector('.report-week-chart-grid');
     var performanceMessage = pageRoot.querySelector('.report-performance-message');
     var freezeCountElement = pageRoot.querySelector('.report-freeze-count');
     var freezesContainer = pageRoot.querySelector('.report-freezes'); // NOVO ELEMENTO HTML
 
     if (!monthTitle || !calendarGrid || !emptyState || !emptyTitle ||
         !emptyMessage || !emptyAddButton || !stats || !feedback || !completedCount ||
-        !completedTotal || !progressRing || !streakCount || !performanceTitle ||
-        !mood || !moodIcon || !performanceMessage) {
+        !completedTotal || !progressRing || !streakCount || !weekChart || !weekChartGrid ||
+        !performanceMessage) {
       throw new Error('Não foi possível inicializar os componentes do relatório.');
     }
 
     pageRoot.dataset.reportInitialized = 'true';
     var storagePrefix = 'day-list-tasks:';
+    var recurringStorageKey = 'day-list-recurring-tasks';
     var freezeStorageKey = 'day-list-freezes'; // CHAVE DE CONGELAMENTOS
     var freezeAwardLogKey = 'day-list-freeze-awards'; // Evitar dar 2 congelamentos na mesma semana
     var maxTaskTitleLength = 200;
@@ -47,6 +47,7 @@
     var selectedDate = new Date(today);
     var tasksByDate = loadReportTasks();
     var activityStartDate = getActivityStartDate();
+    var routineLoadErrorShown = false;
 
     function padNumber(number) {
       return String(number).padStart(2, '0');
@@ -108,7 +109,11 @@
               changedFutureTasks = true;
               changedDay = true;
             }
-            return { title: sanitizeTaskTitle(entry.title), completed: completed };
+            var task = { title: sanitizeTaskTitle(entry.title), completed: completed };
+            if (typeof entry.routineId === 'string') {
+              task.routineId = entry.routineId;
+            }
+            return task;
           });
           if (changedDay) window.localStorage.setItem(key, JSON.stringify(tasks[dateKey]));
         }
@@ -122,6 +127,28 @@
         });
       }
       return tasks;
+    }
+
+    function loadRecurringRoutines() {
+      try {
+        var stored = window.localStorage.getItem(recurringStorageKey);
+        if (!stored) return [];
+        var routines = JSON.parse(stored);
+        if (!Array.isArray(routines)) {
+          throw new Error('A lista de rotinas salvas não é válida.');
+        }
+        return routines.filter(function (routine) {
+          return routine && typeof routine === 'object' &&
+            typeof routine.startDate === 'string';
+        });
+      } catch (error) {
+        console.error('Não foi possível carregar as rotinas para o relatório.', error);
+        if (!routineLoadErrorShown) {
+          routineLoadErrorShown = true;
+          app.dialog.alert('Não foi possível calcular a frequência da sua rotina.');
+        }
+        return [];
+      }
     }
 
     // --- SISTEMA DE CONGELAMENTO ---
@@ -153,50 +180,74 @@
       return dayTasks.length > 0 && dayTasks.every(function (task) { return task.completed; });
     }
 
-    // A semana agora vai de Domingo (início) a Sábado (fim).
-    function getSundayOfWeek(date) {
-      var d = new Date(date);
-      d.setDate(d.getDate() - d.getDay());
-      return d;
+    function getMondayOfWeek(date) {
+      var monday = new Date(date);
+      var daysSinceMonday = (date.getDay() + 6) % 7;
+      monday.setDate(date.getDate() - daysSinceMonday);
+      return monday;
     }
 
-    function getCompletedWorkdays(sunday) {
-      var completedDays = 0;
-      for (var day = 0; day <= 6; day += 1) { // 7 dias (Dom a Sáb)
-        var workday = new Date(sunday);
-        workday.setDate(sunday.getDate() + day);
-        if (workday.getTime() <= today.getTime() && isDayComplete(workday)) {
-          completedDays += 1;
-        }
+    function isRoutineScheduledOnDate(routine, date) {
+      var dateKey = getDateKey(date);
+      if (dateKey < routine.startDate ||
+          (Array.isArray(routine.skippedDates) && routine.skippedDates.indexOf(dateKey) !== -1)) {
+        return false;
       }
-      return completedDays;
+
+      var months = Array.isArray(routine.months) && routine.months.length
+        ? routine.months
+        : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      if (months.indexOf(date.getMonth()) === -1) return false;
+
+      if (routine.repeatType === 'monthday') {
+        return Array.isArray(routine.monthdays) &&
+          routine.monthdays.indexOf(date.getDate()) !== -1;
+      }
+      return Array.isArray(routine.weekdays) &&
+        routine.weekdays.indexOf(date.getDay()) !== -1;
     }
 
-    function getElapsedWorkdays(sunday) {
-      var elapsedDays = 0;
-      for (var day = 0; day <= 6; day += 1) {
-        var workday = new Date(sunday);
-        workday.setDate(sunday.getDate() + day);
-        if (workday.getTime() <= today.getTime()) {
-          elapsedDays += 1;
-        }
+    function getWeekDays(monday) {
+      var weekDays = [];
+      for (var day = 0; day < 6; day += 1) {
+        var date = new Date(monday);
+        date.setDate(monday.getDate() + day);
+        if (date.getTime() > today.getTime()) continue;
+        weekDays.push(date);
       }
-      return elapsedDays;
+      return weekDays;
     }
 
-    function awardFreezeIfEligible() {
-      if (today.getDay() === 6) { // Se for Sábado
-        var sunday = getSundayOfWeek(today);
-        var completed = getCompletedWorkdays(sunday);
-        var saturdayKey = getDateKey(today);
-        
-        // 80% de 7 dias é aprox 5.6 dias. Vamos arredondar para 6 dias.
-        // Se preferir 5 dias de 7, mude o 6 para 5 abaixo.
-        if (completed >= 6 && !hasAwardedFreezeThisWeek(saturdayKey)) {
-          setFreezes(getFreezes() + 1);
-          logFreezeAward(saturdayKey);
-        }
+    function getPlannedDays(weekDays, routines) {
+      return weekDays.filter(function (date) {
+        var dateKey = getDateKey(date);
+        var hasTasks = (tasksByDate[dateKey] || []).length > 0;
+        var hasScheduledRoutine = routines.some(function (routine) {
+          return isRoutineScheduledOnDate(routine, date);
+        });
+        return hasTasks || hasScheduledRoutine;
+      });
+    }
+
+    function getCompletedDays(weekDays) {
+      return weekDays.filter(isDayComplete).length;
+    }
+
+    function exceedsWeeklyFrequencyThreshold(weekDays, completedDays) {
+      return weekDays.length > 0 && completedDays * 100 > weekDays.length * 80;
+    }
+
+    function awardFreezeIfEligible(weekDays, completedDays) {
+      if (today.getDay() !== 6 || !exceedsWeeklyFrequencyThreshold(weekDays, completedDays)) {
+        return false;
       }
+
+      var saturdayKey = getDateKey(today);
+      if (hasAwardedFreezeThisWeek(saturdayKey)) return false;
+
+      setFreezes(getFreezes() + 1);
+      logFreezeAward(saturdayKey);
+      return true;
     }
 
     function getCurrentStreak() {
@@ -250,14 +301,6 @@
       if (date.getTime() < today.getTime()) button.classList.add('is-elapsed');
       button.textContent = String(date.getDate());
 
-      var nextDate = new Date(date);
-      nextDate.setDate(nextDate.getDate() + 1);
-      if (isDayComplete(date) && isDayComplete(nextDate)) {
-        var streakConnector = document.createElement('span');
-        streakConnector.className = 'report-day-streak-connector';
-        button.appendChild(streakConnector);
-      }
-
       if (isDayComplete(date)) {
         var fireIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         fireIcon.setAttribute('class', 'report-day-streak-icon');
@@ -293,67 +336,154 @@
           week.appendChild(emptyCell);
         }
       });
+      for (var day = 0; day < dates.length - 1; day += 1) {
+        if (dates[day] && dates[day + 1] &&
+            isDayComplete(dates[day]) && isDayComplete(dates[day + 1])) {
+          var streakConnector = document.createElement('span');
+          streakConnector.className = 'report-day-streak-connector';
+          streakConnector.dataset.startDate = getDateKey(dates[day]);
+          streakConnector.dataset.endDate = getDateKey(dates[day + 1]);
+          week.appendChild(streakConnector);
+        }
+      }
       return week;
+    }
+
+    function positionStreakConnectors() {
+      pageRoot.querySelectorAll('.report-week').forEach(function (week) {
+        var weekRect = week.getBoundingClientRect();
+        week.querySelectorAll('.report-day-streak-connector').forEach(function (connector) {
+          var startButton = week.querySelector('[data-date="' + connector.dataset.startDate + '"]');
+          var endButton = week.querySelector('[data-date="' + connector.dataset.endDate + '"]');
+          if (!startButton || !endButton || !weekRect.width) {
+            connector.hidden = true;
+            return;
+          }
+
+          var startRect = startButton.getBoundingClientRect();
+          var endRect = endButton.getBoundingClientRect();
+          var startCenter = startRect.left + startRect.width / 2;
+          var endCenter = endRect.left + endRect.width / 2;
+          connector.hidden = false;
+          connector.style.left = (startCenter - weekRect.left) + 'px';
+          connector.style.top = (startRect.top + startRect.height / 2 - weekRect.top) + 'px';
+          connector.style.width = (endCenter - startCenter) + 'px';
+        });
+      });
+    }
+
+    function renderWeekChart(monday, plannedDays) {
+      weekChartGrid.replaceChildren();
+
+      for (var day = 0; day < 6; day += 1) {
+        var date = new Date(monday);
+        date.setDate(monday.getDate() + day);
+        var dateKey = getDateKey(date);
+        var isPlanned = plannedDays.some(function (plannedDate) {
+          return getDateKey(plannedDate) === dateKey;
+        });
+        var isComplete = isDayComplete(date);
+        var completionRate = isComplete ? 100 : 0;
+        var weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date);
+        var description = isPlanned
+          ? (isComplete ? 'Dia planejado e concluído.' : 'Dia planejado, mas não concluído.')
+          : 'Dia não planejado; conta como não concluído.';
+
+        var dayColumn = document.createElement('div');
+        dayColumn.className = 'report-week-chart-day';
+        dayColumn.setAttribute('role', 'group');
+        dayColumn.setAttribute('aria-label', weekday + ': ' + description);
+        if (isComplete) {
+          dayColumn.classList.add('is-complete');
+        } else if (isPlanned) {
+          dayColumn.classList.add('has-pending');
+        } else {
+          dayColumn.classList.add('is-unplanned');
+        }
+
+        var dayLabel = document.createElement('span');
+        dayLabel.className = 'report-week-chart-label';
+        dayLabel.setAttribute('aria-hidden', 'true');
+        dayLabel.textContent = weekday.slice(0, 3).replace('.', '');
+
+        var bar = document.createElement('div');
+        bar.className = 'report-week-chart-bar';
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-label', weekday);
+        bar.setAttribute('aria-valuemin', '0');
+        bar.setAttribute('aria-valuemax', '100');
+        bar.setAttribute('aria-valuenow', String(completionRate));
+        bar.setAttribute('aria-valuetext', description);
+        var fill = document.createElement('span');
+        fill.className = 'report-week-chart-fill';
+        fill.style.height = completionRate + '%';
+        bar.appendChild(fill);
+
+        var value = document.createElement('span');
+        value.className = 'report-week-chart-value';
+        value.setAttribute('aria-hidden', 'true');
+        value.textContent = isComplete ? 'Feito' : (isPlanned ? 'Pendente' : 'Sem plano');
+
+        dayColumn.appendChild(dayLabel);
+        dayColumn.appendChild(bar);
+        dayColumn.appendChild(value);
+        weekChartGrid.appendChild(dayColumn);
+      }
     }
 
     function updateSummary() {
       var visibleMonthPrefix = visibleMonth.getFullYear() + '-' + padNumber(visibleMonth.getMonth() + 1) + '-';
       var hasMonthTasks = Object.keys(tasksByDate).some(function (key) { return key.indexOf(visibleMonthPrefix) === 0 && tasksByDate[key].length > 0; });
       var hasAnyTasks = Object.keys(tasksByDate).some(function (key) { return tasksByDate[key].length > 0; });
-      
-      var sunday = getSundayOfWeek(today);
-      var completedWeekDays = getCompletedWorkdays(sunday);
-      var elapsedWeekDays = getElapsedWorkdays(sunday);
-      var totalDaysInWeek = 7; 
-      var completionRate = Math.round((completedWeekDays / totalDaysInWeek) * 100);
+      var routines = loadRecurringRoutines();
+      var monday = getMondayOfWeek(today);
+      var weekDays = getWeekDays(monday);
+      var plannedDays = getPlannedDays(weekDays, routines);
+      var completedDays = getCompletedDays(weekDays);
+      var isSixthDay = today.getDay() === 6;
+      var hasRoutineHistory = plannedDays.length > 0;
+      var completionRate = hasRoutineHistory
+        ? Math.round((completedDays / weekDays.length) * 100)
+        : 0;
+      var qualifiesForFreeze = exceedsWeeklyFrequencyThreshold(weekDays, completedDays);
+      var freezeAwarded = awardFreezeIfEligible(weekDays, completedDays);
+      var freezeAlreadyAwarded = isSixthDay && hasAwardedFreezeThisWeek(getDateKey(today));
+      var showWeeklyReport = isSixthDay && hasRoutineHistory;
 
-      // Zera a contagem visual aos domingos.
-      if (today.getDay() === 0) {
-        completedWeekDays = isDayComplete(today) ? 1 : 0;
-        completionRate = Math.round((completedWeekDays / totalDaysInWeek) * 100);
+      emptyState.hidden = hasMonthTasks;
+      emptyAddButton.hidden = hasMonthTasks;
+      stats.hidden = !showWeeklyReport;
+      weekChart.hidden = !showWeeklyReport;
+      feedback.hidden = false;
+      if (freezesContainer) freezesContainer.style.display = hasMonthTasks ? 'flex' : 'none';
+      if (showWeeklyReport) {
+        renderWeekChart(monday, plannedDays);
+      } else {
+        weekChartGrid.replaceChildren();
       }
 
-      emptyState.hidden = hasMonthTasks;
-      emptyAddButton.hidden = hasMonthTasks;
-      stats.hidden = !hasMonthTasks;
-      emptyState.hidden = hasMonthTasks;
-      emptyAddButton.hidden = hasMonthTasks;
-      stats.hidden = !hasMonthTasks;
-      feedback.hidden = !hasAnyTasks;
-      if (freezesContainer) freezesContainer.style.display = hasMonthTasks ? 'flex' : 'none';
-      feedback.hidden = !hasAnyTasks;
-
-      completedCount.textContent = String(completedWeekDays);
-      completedTotal.textContent = '/ 7';
+      completedCount.textContent = String(completedDays);
+      completedTotal.textContent = '/ ' + weekDays.length;
       progressRing.style.setProperty('--report-progress', completionRate + '%');
       streakCount.textContent = String(getCurrentStreak());
-      if(freezeCountElement) freezeCountElement.textContent = String(getFreezes());
+      if (freezeCountElement) freezeCountElement.textContent = String(getFreezes());
 
-      mood.classList.remove('report-mood-good', 'report-mood-medium', 'report-mood-low', 'report-mood-persistence');
-      
-      // O feedback é mostrado SOMENTE NO SÁBADO.
-      if (today.getDay() === 6) {
-        if (completedWeekDays >= 6) { // 80% de 7 dias aprox 6
-          mood.classList.add('report-mood-good');
-          moodIcon.className = 'mdi mdi-emoticon-happy';
-          performanceTitle.textContent = 'Parabéns!';
-          performanceMessage.textContent = 'Boa frequência! Você concluiu ' + completedWeekDays + ' de 7 dias nesta semana e ganhou um Congelamento.';
-        } else if (completedWeekDays >= 4) {
-          mood.classList.add('report-mood-medium');
-          moodIcon.className = 'mdi mdi-emoticon-neutral';
-          performanceTitle.textContent = 'Frequência mediana';
-          performanceMessage.textContent = 'Você concluiu ' + completedWeekDays + ' de 7 dias nesta semana.';
-        } else {
-          mood.classList.add('report-mood-low');
-          moodIcon.className = 'mdi mdi-emoticon-sad';
-          performanceTitle.textContent = 'Frequência baixa';
-          performanceMessage.textContent = 'Você concluiu ' + completedWeekDays + ' de 7 dias nesta semana. Melhore para ganhar congelamentos!';
-        }
+      if (!isSixthDay) {
+        performanceMessage.textContent = 'Cada pequeno passo da sua rotina fortalece sua sequência.';
+      } else if (!hasRoutineHistory) {
+        performanceMessage.textContent = 'Planeje pequenas metas para sua rotina e cada semana será uma nova oportunidade de avançar.';
+      } else if (qualifiesForFreeze && freezeAwarded) {
+        performanceMessage.textContent = 'Parabéns, você concluiu ' + completedDays + ' de ' +
+          weekDays.length + ' dias da semana (' + completionRate +
+          '%) e ganhou 1 congelamento para proteger sua sequência!';
+      } else if (qualifiesForFreeze && freezeAlreadyAwarded) {
+        performanceMessage.textContent = 'Parabéns, você concluiu ' + completedDays + ' de ' +
+          weekDays.length + ' dias da semana (' + completionRate +
+          '%) e o congelamento desta semana já foi creditado à sua sequência!';
       } else {
-        mood.classList.add('report-mood-persistence');
-        moodIcon.className = 'mdi mdi-emoticon-outline';
-        performanceTitle.textContent = 'Persistência';
-        performanceMessage.textContent = 'Continue no ritmo! O feedback da semana sairá no sábado.';
+        performanceMessage.textContent = 'Você concluiu ' + completedDays + ' de ' +
+          weekDays.length + ' dias da semana (' + completionRate +
+          '%); para ganhar o congelamento, é necessário superar 80% de frequência.';
       }
 
       if (!hasMonthTasks) {
@@ -395,7 +525,6 @@
       refreshToday();
       tasksByDate = loadReportTasks();
       activityStartDate = getActivityStartDate();
-      awardFreezeIfEligible(); // Checa se é sábado para dar prêmio
 
       monthTitle.textContent = getMonthTitle(visibleMonth);
       calendarGrid.replaceChildren();
@@ -419,6 +548,7 @@
         calendarGrid.appendChild(createWeek(weekDates));
       }
 
+      window.requestAnimationFrame(positionStreakConnectors);
       updateSummary();
       scheduleDayRollover();
 
@@ -430,6 +560,7 @@
     }
 
     pageRoot.addEventListener('report:refresh', renderReport);
+    window.addEventListener('resize', positionStreakConnectors);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') renderReport(); });
     window.addEventListener('focus', renderReport);
     document.addEventListener('resume', renderReport);

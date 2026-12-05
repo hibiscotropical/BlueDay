@@ -2,12 +2,12 @@
    1. VARIÁVEIS & CONFIGURAÇÕES GLOBAIS
    ========================================== */
 :root {
-    --active-menu-bg: #E3F2FD;
-    --active-menu-color: #1E88E5; 
-    --primary-blue: #087af0;
-    --primary-blue-hover: #0665cc;
-    --bg-dark: #123b46;
-    --card-bg: #151c29;
+    --active-menu-bg: #dceeff;
+    --active-menu-color: #2679b8;
+    --primary-blue: #2874b5;
+    --primary-blue-hover: #236fa8;
+    --bg-dark: #102b46;
+    --card-bg: #172f49;
 }
 
 html,
@@ -80,19 +80,19 @@ body::-webkit-scrollbar,
    ========================================== */
 .task-page {
     --f7-navbar-height: 88px;
-    --f7-page-bg-color: #123b46;
-    --f7-navbar-bg-color: #123b46;
+    --f7-page-bg-color: var(--bg-dark);
+    --f7-navbar-bg-color: var(--bg-dark);
     --f7-navbar-text-color: #fff;
-    --f7-bars-bg-color: #123b46;
+    --f7-bars-bg-color: var(--bg-dark);
     --f7-bars-text-color: #fff;
-    background: #123b46;
+    background: var(--bg-dark);
     color: #f5f8fa;
 }
 
 .task-page .navbar,
 .task-page .navbar-bg,
 .task-page .navbar-inner {
-    background: #123b46;
+    background: var(--bg-dark);
 }
 
 .task-page .navbar-bg {
@@ -131,10 +131,10 @@ body::-webkit-scrollbar,
 
 .task-page .navbar .right .task-search {
     display: grid;
-    width: 32px;
-    height: 40px;
-    min-width: 32px;
-    flex: 0 0 32px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    flex: 0 0 44px;
     padding: 0;
     place-items: center;
     border: 0;
@@ -178,8 +178,8 @@ body::-webkit-scrollbar,
 
 .task-page .page-content {
     background:
-        radial-gradient(ellipse at 50% 58%, rgb(24 90 99 / 35%), transparent 64%),
-        linear-gradient(155deg, #123b46 0%, #103843 55%, #123d47 100%);
+        radial-gradient(ellipse at 50% 58%, rgb(48 112 169 / 24%), transparent 64%),
+        linear-gradient(155deg, #102b46 0%, #0d2540 55%, #123252 100%);
     color: #f5f8fa;
 }
 
@@ -216,8 +216,8 @@ body::-webkit-scrollbar,
 
 .task-month-controls button {
     display: grid;
-    width: 22px;
-    height: 24px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     place-items: center;
     border: 0;
@@ -243,7 +243,7 @@ body::-webkit-scrollbar,
     padding: 0;
     border: 1px solid rgb(151 193 200 / 5%);
     border-radius: 15px;
-    background: rgb(94 143 151 / 20%);
+    background: rgb(74 128 181 / 20%);
     color: #c2d0d6;
     font: inherit;
 }
@@ -261,7 +261,7 @@ body::-webkit-scrollbar,
 
 .task-day.is-selected {
     border-color: transparent;
-    background: #2d73ec;
+    background: var(--primary-blue);
     box-shadow: 0 4px 12px rgb(27 102 239 / 30%);
     color: #fff;
 }
@@ -277,10 +277,10 @@ body::-webkit-scrollbar,
     flex-direction: column;
     margin: 22px 0 0;
     padding: 21px 18px;
-    border: 1px solid rgb(151 193 200 / 5%);
+    border: 1px solid rgb(135 180 215 / 8%);
     border-radius: 24px;
-    background: rgb(4 29 37 / 54%);
-    box-shadow: 0 10px 25px rgb(4 30 38 / 12%);
+    background: rgb(8 28 49 / 62%);
+    box-shadow: 0 10px 25px rgb(4 30 50 / 20%);
     box-sizing: border-box;
 }
 
@@ -323,9 +323,9 @@ body::-webkit-scrollbar,
     justify-content: space-between;
     gap: 12px;
     padding: 10px 12px;
-    border: 1px solid #202a3a;
+    border: 1px solid #203b5a;
     border-radius: 12px;
-    background: #151c29;
+    background: var(--card-bg);
     color: #e1e5ed;
     font-size: 13px;
     line-height: 18px;
@@ -470,9 +470,9 @@ body::-webkit-scrollbar,
 
 .task-delete-button {
     display: grid;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
     place-items: center;
     border: 0;
     border-radius: 8px;
@@ -509,9 +509,9 @@ body::-webkit-scrollbar,
     margin-bottom: 18px;
     place-items: center;
     border-radius: 50%;
-    background: rgb(94 143 151 / 18%);
-    box-shadow: 0 0 0 1px rgb(151 193 200 / 8%);
-    color: #8ab8c2;
+    background: rgb(74 128 181 / 18%);
+    box-shadow: 0 0 0 1px rgb(135 180 215 / 10%);
+    color: #83b9e3;
 }
 
 .task-check-circle .mdi {
@@ -551,7 +551,7 @@ body::-webkit-scrollbar,
     height: 66px;
     place-items: center;
     border-radius: 50%;
-    background: #087af0;
+    background: var(--primary-blue);
     box-shadow: 0 8px 18px rgb(4 30 38 / 25%);
     color: #fff;
 }
@@ -700,7 +700,7 @@ body::-webkit-scrollbar,
 
 .task-dialog-field input:focus,
 .task-dialog-field textarea:focus {
-    border-color: #087af0;
+    border-color: var(--primary-blue);
     background: #ffffff;
     outline: 2px solid rgba(8, 122, 240, 0.2);
 }
@@ -827,7 +827,7 @@ body::-webkit-scrollbar,
 
 .dialog-inner::-webkit-scrollbar-thumb,
 .task-monthday-grid::-webkit-scrollbar-thumb {
-    background: #087af0;
+    background: var(--primary-blue);
     border-radius: 4px;
 }
 
@@ -847,7 +847,7 @@ body::-webkit-scrollbar,
     border: 0 !important;
     border-radius: 8px !important;
     background: transparent !important;
-    color: #087af0 !important;
+    color: var(--primary-blue) !important;
     font-size: 15px !important;
     font-weight: 700 !important;
     cursor: pointer;
@@ -862,19 +862,19 @@ body::-webkit-scrollbar,
    ========================================== */
 .report-page {
     --f7-navbar-height: 88px;
-    --f7-page-bg-color: #123b46;
-    --f7-navbar-bg-color: #123b46;
+    --f7-page-bg-color: var(--bg-dark);
+    --f7-navbar-bg-color: var(--bg-dark);
     --f7-navbar-text-color: #fff;
-    --f7-bars-bg-color: #123b46;
+    --f7-bars-bg-color: var(--bg-dark);
     --f7-bars-text-color: #fff;
-    background: #123b46;
+    background: var(--bg-dark);
     color: #f5f8fa;
 }
 
 .report-page .navbar,
 .report-page .navbar-bg,
 .report-page .navbar-inner {
-    background: #123b46;
+    background: var(--bg-dark);
 }
 
 .report-page .navbar-bg {
@@ -939,8 +939,8 @@ body::-webkit-scrollbar,
 
 .report-page .page-content {
     background:
-        radial-gradient(ellipse at 50% 58%, rgb(24 90 99 / 35%), transparent 64%),
-        linear-gradient(155deg, #123b46 0%, #103843 55%, #123d47 100%);
+        radial-gradient(ellipse at 50% 58%, rgb(48 112 169 / 24%), transparent 64%),
+        linear-gradient(155deg, #102b46 0%, #0d2540 55%, #123252 100%);
     color: #f5f8fa;
 }
 
@@ -1014,13 +1014,10 @@ body::-webkit-scrollbar,
 
 .report-day-streak-connector {
     position: absolute;
-    z-index: -1;
-    top: 50%;
-    left: 50%;
-    width: calc(100% + var(--report-day-gap));
-    height: 4px;
+    z-index: 0;
+    height: 5px;
     transform: translateY(-50%);
-    background: #2874f0;
+    background: #5daeff;
     pointer-events: none;
 }
 
@@ -1037,6 +1034,7 @@ body::-webkit-scrollbar,
 
 .report-day {
     padding: 0;
+    min-height: 44px;
     border: 2px solid transparent;
     border-radius: 13px;
     background: transparent;
@@ -1049,7 +1047,9 @@ body::-webkit-scrollbar,
 }
 
 .report-day.is-completed {
-    background: #2d73ec;
+    background-color: var(--primary-blue-hover);
+    background-image: none;
+    opacity: 1;
     color: #fff;
 }
 
@@ -1103,6 +1103,99 @@ body::-webkit-scrollbar,
     margin-top: 22px;
 }
 
+.report-week-chart {
+    margin-top: 18px;
+    padding: 18px 14px;
+    border: 1px solid rgb(135 180 215 / 10%);
+    border-radius: 22px;
+    background: rgb(8 28 49 / 62%);
+    box-shadow: 0 10px 25px rgb(4 30 50 / 16%);
+}
+
+.report-week-chart[hidden] {
+    display: none;
+}
+
+.report-week-chart h2 {
+    margin: 0;
+    color: #f6f8fa;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.report-week-chart-caption {
+    margin: 5px 0 16px;
+    color: #bbccd1;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.report-week-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(4px, 2vw, 10px);
+}
+
+.report-week-chart-day {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+
+.report-week-chart-label,
+.report-week-chart-value {
+    color: #d4e3e7;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.report-week-chart-value {
+    max-width: 100%;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.report-week-chart-bar {
+    display: flex;
+    width: min(100%, 28px);
+    height: 92px;
+    align-items: flex-end;
+    overflow: hidden;
+    border: 1px solid rgb(135 180 215 / 20%);
+    border-radius: 9px;
+    background: rgb(74 128 181 / 16%);
+}
+
+.report-week-chart-fill {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    border-radius: 7px;
+    background: var(--primary-blue);
+    transition: height 180ms ease;
+}
+
+.report-week-chart-day.is-complete .report-week-chart-fill {
+    background: #35a878;
+}
+
+.report-week-chart-day.has-pending .report-week-chart-fill {
+    background: #e2a62f;
+}
+
+.report-week-chart-day.is-unplanned .report-week-chart-value {
+    color: #aab9c5;
+}
+
+.report-week-chart-day.is-upcoming .report-week-chart-bar {
+    border-style: dashed;
+    background: transparent;
+}
+
 .report-empty-state[hidden],
 .report-empty-add-button[hidden],
 .report-stats[hidden],
@@ -1116,7 +1209,7 @@ body::-webkit-scrollbar,
     align-items: center;
     margin-top: 22px;
     padding: 28px 22px;
-    border: 1px solid rgb(151 193 200 / 8%);
+    border: 1px solid rgb(135 180 215 / 10%);
     border-radius: 24px;
     background: rgb(4 29 37 / 48%);
     box-shadow: 0 10px 25px rgb(4 30 38 / 12%);
@@ -1130,8 +1223,8 @@ body::-webkit-scrollbar,
     margin-bottom: 16px;
     place-items: center;
     border-radius: 50%;
-    background: rgb(94 143 151 / 20%);
-    color: #9fc3ca;
+    background: rgb(74 128 181 / 20%);
+    color: #9bc9ec;
 }
 
 .report-empty-icon .mdi {
@@ -1159,7 +1252,7 @@ body::-webkit-scrollbar,
     padding: 0 20px;
     border: 0;
     border-radius: 22px;
-    background: #087af0;
+    background: var(--primary-blue);
     box-shadow: 0 8px 18px rgb(4 30 38 / 25%);
     color: #fff;
     font: inherit;
@@ -1175,9 +1268,9 @@ body::-webkit-scrollbar,
     align-items: center;
     justify-content: space-between;
     padding: 13px 14px;
-    border: 1px solid rgb(151 193 200 / 5%);
+    border: 1px solid rgb(135 180 215 / 8%);
     border-radius: 20px;
-    background: rgb(94 143 151 / 20%);
+    background: rgb(74 128 181 / 20%);
     box-shadow: 0 10px 25px rgb(4 30 38 / 12%);
     box-sizing: border-box;
 }
@@ -1241,66 +1334,23 @@ body::-webkit-scrollbar,
 }
 
 .report-feedback {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 36px;
+    max-width: 480px;
+    margin: 24px auto 0;
+    padding: 18px;
+    border: 1px solid rgb(135 180 215 / 10%);
+    border-radius: 18px;
+    background: rgb(8 28 49 / 62%);
+    box-shadow: 0 10px 25px rgb(4 30 50 / 16%);
     text-align: center;
-}
-
-.report-feedback > h2 {
-    margin: 0 0 16px;
-    color: #f7f9fa;
-    font-size: 18px;
-    font-weight: 800;
-}
-
-.report-mood {
-    display: grid;
-    width: 108px;
-    height: 108px;
-    margin-bottom: 10px;
-    place-items: center;
-    border-radius: 50%;
-    background: #2d73ec;
-    box-shadow: 0 12px 26px rgb(5 35 83 / 24%);
-    color: #fff;
-}
-
-.report-mood-good {
-    background: #25a86b;
-}
-
-.report-mood-persistence {
-    background: #2d73ec;
-}
-
-.report-mood-medium {
-    background: #d99b21;
-}
-
-.report-mood-low {
-    background: #c94c55;
-}
-
-.report-mood .mdi {
-    font-size: 58px;
-    line-height: 1;
-}
-
-.report-performance-title {
-    margin: 0 0 6px;
-    color: #f7f9fa;
-    font-size: 18px;
-    font-weight: 800;
+    box-sizing: border-box;
 }
 
 .report-performance-message {
-    max-width: 350px;
     margin: 0;
     color: #bbccd1;
     font-size: 15px;
-    line-height: 21px;
+    font-weight: 700;
+    line-height: 1.5;
 }
 
 .report-freezes {
@@ -1359,7 +1409,7 @@ body::-webkit-scrollbar,
     padding: 12px;
     border: 1px solid rgb(151 193 200 / 5%);
     border-radius: 26px;
-    background: rgb(4 29 37 / 76%);
+    background: rgb(8 28 49 / 82%);
     box-shadow: 0 12px 28px rgb(4 30 38 / 12%);
     box-sizing: border-box;
     text-align: center;
@@ -1393,7 +1443,7 @@ body::-webkit-scrollbar,
 }
 
 .settings-profile-button {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 22px;
     border: 0;
     border-radius: 24px;
@@ -1476,11 +1526,11 @@ body::-webkit-scrollbar,
 .settings-backup-export,
 .settings-backup-import,
 .settings-notification-test {
-    min-height: 38px;
+    min-height: 44px;
     padding: 0 14px;
     border: 0;
     border-radius: 10px;
-    background: #087af0;
+    background: var(--primary-blue);
     color: #fff;
     font: inherit;
     font-size: 14px;
@@ -1501,7 +1551,7 @@ body::-webkit-scrollbar,
 .settings-accordion {
     overflow: hidden;
     border-radius: 22px;
-    background: rgb(4 29 37 / 78%);
+    background: rgb(8 28 49 / 84%);
 }
 
 .settings-accordion summary {
@@ -1627,11 +1677,387 @@ body::-webkit-scrollbar,
     }
 }
 
+.settings-theme-options {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 11px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.settings-theme-options legend {
+    margin-bottom: 4px;
+    color: #b8d9e4;
+    font-weight: 700;
+}
+
+.settings-theme-options input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--primary-blue);
+}
+
+.app-light-theme {
+    --bg-dark: #f3f8fc;
+    --card-bg: #ffffff;
+    --primary-blue: #2874b5;
+    --primary-blue-hover: #236fa8;
+    color: #17324d;
+}
+
+.app-light-theme .task-page,
+.app-light-theme .report-page {
+    --f7-page-bg-color: #f3f8fc;
+    --f7-navbar-bg-color: #f3f8fc;
+    --f7-navbar-text-color: #17324d;
+    --f7-bars-bg-color: #f3f8fc;
+    --f7-bars-text-color: #17324d;
+    background: #f3f8fc;
+    color: #17324d;
+}
+
+.app-light-theme .task-page .navbar,
+.app-light-theme .task-page .navbar-bg,
+.app-light-theme .task-page .navbar-inner,
+.app-light-theme .report-page .navbar,
+.app-light-theme .report-page .navbar-bg,
+.app-light-theme .report-page .navbar-inner {
+    background: #f3f8fc;
+}
+
+.app-light-theme .task-page .navbar .left .link,
+.app-light-theme .task-page .navbar .right .link,
+.app-light-theme .task-page .navbar .right .task-search,
+.app-light-theme .task-page .navbar .title,
+.app-light-theme .report-page .navbar .left .link,
+.app-light-theme .report-page .navbar .right .link,
+.app-light-theme .report-page .navbar .title {
+    color: #17324d;
+}
+
+.app-light-theme .task-page .page-content,
+.app-light-theme .report-page .page-content {
+    background:
+        radial-gradient(ellipse at 50% 45%, rgb(101 168 215 / 12%), transparent 62%),
+        linear-gradient(155deg, #f3f8fc 0%, #e9f3fb 100%);
+    color: #17324d;
+}
+
+.app-light-theme .task-month-row,
+.app-light-theme .task-month-controls button,
+.app-light-theme .task-day,
+.app-light-theme .task-day-heading p,
+.app-light-theme .task-empty-state p,
+.app-light-theme .task-honesty-notice,
+.app-light-theme .report-day,
+.app-light-theme .report-day.has-pending,
+.app-light-theme .report-stat-card h2,
+.app-light-theme .report-completed-total,
+.app-light-theme .report-streak-card .mdi,
+.app-light-theme .report-empty-message,
+.app-light-theme .report-performance-message {
+    color: #4b647b;
+}
+
+.app-light-theme .task-day {
+    border-color: rgb(49 111 164 / 12%);
+    background: rgb(101 168 215 / 13%);
+}
+
+.app-light-theme .task-day strong,
+.app-light-theme .task-day-heading h1,
+.app-light-theme .task-empty-state h2,
+.app-light-theme .report-heading h1,
+.app-light-theme .report-empty-title {
+    color: #17324d;
+}
+
+.app-light-theme .task-day.is-selected {
+    background: #2874b5;
+    color: #fff;
+}
+
+.app-light-theme .report-day.is-completed {
+    background-color: var(--primary-blue-hover);
+    background-image: none;
+    opacity: 1;
+    color: #fff;
+}
+
+.app-light-theme .task-day.is-selected strong {
+    color: #fff;
+}
+
+.app-light-theme .task-empty,
+.app-light-theme .report-empty-state {
+    border-color: rgb(49 111 164 / 12%);
+    background: rgb(255 255 255 / 82%);
+    box-shadow: 0 10px 25px rgb(23 50 77 / 8%);
+}
+
+.app-light-theme .task-item {
+    border-color: #d7e5f0;
+    background: #fff;
+    color: #17324d;
+}
+
+.app-light-theme .task-title {
+    color: #17324d;
+}
+
+.app-light-theme .task-description {
+    color: #526b82;
+}
+
+.app-light-theme .task-time {
+    color: #2874b5;
+}
+
+.app-light-theme .task-date-notice {
+    padding: 10px 12px;
+    border-left: 4px solid #855600;
+    border-radius: 8px;
+    background: #fff3cd;
+    color: #593900;
+    line-height: 1.5;
+}
+
+.app-light-theme .task-delete-button:active {
+    background: #e6f1fa;
+}
+
+.app-light-theme .task-check-circle,
+.app-light-theme .report-empty-icon {
+    background: rgb(101 168 215 / 15%);
+    color: #2874b5;
+}
+
+.app-light-theme .report-day.has-pending {
+    border-color: #abc7dc;
+    background: rgb(220 238 255 / 75%);
+}
+
+.app-light-theme .report-day.is-today::after {
+    background: #2874b5;
+}
+
+.app-light-theme .report-day:focus-visible {
+    outline-color: #2874b5;
+}
+
+.app-light-theme .report-stat-card {
+    border-color: rgb(49 111 164 / 12%);
+    background: rgb(101 168 215 / 13%);
+    box-shadow: 0 10px 25px rgb(23 50 77 / 8%);
+}
+
+.app-light-theme .report-week-chart,
+.app-light-theme .report-feedback {
+    border-color: rgb(49 111 164 / 14%);
+    background: rgb(255 255 255 / 90%);
+    box-shadow: 0 10px 25px rgb(23 50 77 / 8%);
+}
+
+.app-light-theme .report-week-chart h2 {
+    color: #17324d;
+}
+
+.app-light-theme .report-week-chart-caption,
+.app-light-theme .report-week-chart-label,
+.app-light-theme .report-week-chart-value,
+.app-light-theme .report-performance-message {
+    color: #405c75;
+}
+
+.app-light-theme .report-week-chart-bar {
+    border-color: #b7cfe2;
+    background: #e5f0f8;
+}
+
+.app-light-theme .report-week-chart-day.is-upcoming .report-week-chart-bar {
+    background: transparent;
+}
+
+.app-light-theme .report-week-chart-day.is-complete .report-week-chart-fill {
+    background: #236b4a;
+}
+
+.app-light-theme .report-week-chart-day.has-pending .report-week-chart-fill {
+    background: #855600;
+}
+
+.app-light-theme .report-week-chart-day.is-unplanned .report-week-chart-value {
+    color: #68798a;
+}
+
+.app-light-theme .report-completed-count,
+.app-light-theme .report-streak-count {
+    color: #17324d;
+}
+
+.app-light-theme .report-freezes {
+    border-color: rgb(57 139 208 / 22%);
+    background-color: rgb(57 139 208 / 10%);
+    color: #17324d;
+}
+
+.app-light-theme .report-freeze-count {
+    color: #2874b5;
+}
+
+.app-light-theme .settings-account,
+.app-light-theme .settings-accordion {
+    border-color: rgb(49 111 164 / 12%);
+    background: rgb(255 255 255 / 88%);
+    box-shadow: 0 10px 25px rgb(23 50 77 / 8%);
+}
+
+.app-light-theme .settings-account h1,
+.app-light-theme .settings-account h2,
+.app-light-theme .settings-accordion summary,
+.app-light-theme .settings-accordion-content {
+    color: #17324d;
+}
+
+.app-light-theme .settings-accordion summary > .mdi,
+.app-light-theme .settings-profile-editor label,
+.app-light-theme .settings-avatar-label,
+.app-light-theme .settings-theme-options legend {
+    color: #42627e;
+}
+
+.app-light-theme .settings-profile-button {
+    background: #e2eff9;
+    color: #17324d;
+}
+
+.app-light-theme .task-add-button,
+.app-light-theme .report-empty-add-button,
+.app-light-theme .settings-save-profile,
+.app-light-theme .settings-backup-export,
+.app-light-theme .settings-backup-import,
+.app-light-theme .settings-notification-test,
+.app-light-theme .settings-chevron {
+    background: #2874b5;
+}
+
+.app-light-theme .settings-profile-name {
+    border-color: #c9ddec;
+    background: #fff;
+    color: #17324d;
+}
+
+.app-light-theme .settings-account-avatar {
+    border-color: #65a8d7;
+    box-shadow: 0 0 20px rgb(101 168 215 / 35%);
+}
+
+.app-light-theme .user-area {
+    border-bottom-color: #d7e5f0;
+}
+
+.app-light-theme .panel,
+.app-light-theme .panel .list ul {
+    background: #fff;
+    color: #17324d;
+}
+
+.app-light-theme .panel .item-title,
+.app-light-theme .panel .item-media {
+    color: #17324d;
+}
+
+.app-light-theme .item-panel.active {
+    background: #dceeff;
+    color: #2679b8;
+}
+
+.app-light-theme .dialog .settings-backup-password-prompt {
+    border-color: #9dbed8 !important;
+    background: #fff;
+    color: #17324d;
+}
+
+.app-light-theme .settings-about-accordion .settings-accordion-content p[style] {
+    color: #17324d !important;
+}
+
+#app:not(.app-light-theme) .panel,
+#app:not(.app-light-theme) .panel .list ul {
+    background: #0d2540;
+    color: #e8f3fb;
+}
+
+#app:not(.app-light-theme) .panel .item-title,
+#app:not(.app-light-theme) .panel .item-media,
+#app:not(.app-light-theme) .user-area strong {
+    color: #e8f3fb;
+}
+
+#app:not(.app-light-theme) .item-panel.active {
+    background: #1b496f;
+    box-shadow: inset 4px 0 #65a8d7;
+    color: #f4f9ff;
+}
+
+#app:not(.app-light-theme) .item-panel.active .item-title,
+#app:not(.app-light-theme) .item-panel.active .item-media {
+    color: #f4f9ff;
+}
+
+#app :focus-visible {
+    outline: 3px solid #145b92;
+    outline-offset: 3px;
+}
+
+#app:not(.app-light-theme) :focus-visible {
+    outline-color: #a9d8ff;
+}
+
+@media (prefers-contrast: more) {
+    .app-light-theme .task-date-notice {
+        border: 2px solid #593900;
+        border-left-width: 6px;
+    }
+
+    .app-light-theme .task-item,
+    .app-light-theme .task-empty,
+    .app-light-theme .report-week-chart,
+    .app-light-theme .report-feedback,
+    .app-light-theme .report-stat-card,
+    .app-light-theme .settings-accordion,
+    .app-light-theme .settings-account {
+        border-color: #17324d;
+    }
+
+    .report-day:focus-visible,
+    #app :focus-visible {
+        outline-width: 4px;
+    }
+}
+
+@media (forced-colors: active) {
+    #app :focus-visible {
+        outline-color: Highlight;
+    }
+
+    .report-week-chart-bar,
+    .task-check-circle,
+    .report-empty-icon {
+        border: 1px solid CanvasText;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .settings-chevron,
-    .report-calendar-grid.report-month-enter-next,
-    .report-calendar-grid.report-month-enter-previous {
-        animation-duration: 1ms;
-        transition-duration: 1ms;
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

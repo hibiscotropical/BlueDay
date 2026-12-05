@@ -16,7 +16,10 @@
         androidAllowWhileIdle: true,
         foreground: true,
         priority: 2,
-        channel: 'daylist_daily_channel'
+        androidChannelId: 'daylist_default_msn_v1',
+        androidChannelName: 'Notificações do Blue Day',
+        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        sound: 'res://msn'
       });
 
       // 2. Notificação das 20:00 (Resumo noturno)
@@ -28,7 +31,10 @@
         androidAllowWhileIdle: true,
         foreground: true,
         priority: 2,
-        channel: 'daylist_daily_channel'
+        androidChannelId: 'daylist_default_msn_v1',
+        androidChannelName: 'Notificações do Blue Day',
+        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        sound: 'res://msn'
       });
     }
 
@@ -183,8 +189,13 @@
       var timeParts = targetTime.split(':').map(Number);
       var deadlineDate = new Date(parts[0], parts[1] - 1, parts[2], timeParts[0], timeParts[1]);
 
-      var reminderDate = new Date(deadlineDate.getTime() - 15 * 60 * 1000);
-      if (reminderDate.getTime() <= Date.now()) return;
+      var now = Date.now();
+      if (deadlineDate.getTime() <= now) {
+        cancelTaskNotification(task, dateKey);
+        return;
+      }
+
+      var reminderDate = new Date(Math.max(deadlineDate.getTime() - 15 * 60 * 1000, now));
 
       var notifId = Math.abs(hashCode(dateKey + task.title)) % 100000;
 
@@ -200,7 +211,12 @@
             androidAllowWhileIdle: true,
             foreground: true,
             priority: 2,
-            channel: 'daylist_tasks_channel'
+            androidChannelId: 'daylist_deadline_red_v1',
+            androidChannelName: 'Alertas de prazo',
+            androidChannelDescription: 'Avisos sonoros antes do término das tarefas.',
+            androidChannelImportance: 'IMPORTANCE_HIGH',
+            androidChannelEnableVibration: true,
+            sound: 'res://red'
           });
         } catch (err) {
           console.error('Erro ao agendar notificação:', err);
@@ -289,6 +305,7 @@
         if (!stored) return [];
         var routines = JSON.parse(stored);
         if (!Array.isArray(routines)) return [];
+        var allMonths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
         return routines.map(function (routine) {
           return {
             id: routine.id,
@@ -300,7 +317,7 @@
             repeatType: routine.repeatType === 'monthday' ? 'monthday' : 'weekday',
             weekdays: Array.isArray(routine.weekdays) ? routine.weekdays : [],
             monthdays: Array.isArray(routine.monthdays) ? routine.monthdays : [],
-            months: Array.isArray(routine.months) && routine.months.length > 0 ? routine.months : [selectedDate.getMonth()],
+            months: Array.isArray(routine.months) && routine.months.length > 0 ? routine.months : allMonths,
             startDate: routine.startDate,
             skippedDates: routine.skippedDates || []
           };
@@ -330,7 +347,7 @@
         if (routine.skippedDates && routine.skippedDates.indexOf(dateKey) !== -1) return;
         if (dayTasks.some(function (task) { return task.routineId === routine.id; })) return;
 
-        var routineMonths = (routine.months && routine.months.length) ? routine.months : [date.getMonth()];
+        var routineMonths = (routine.months && routine.months.length) ? routine.months : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
         if (routineMonths.indexOf(date.getMonth()) === -1) return;
 
         var repeatType = routine.repeatType || 'weekday';
@@ -520,8 +537,8 @@
         text: 'Escolha como deseja planejar sua tarefa.',
         buttons: [
           { text: 'Cancelar' },
-          { text: 'Simples', bold: true },
-          { text: 'Padrão', bold: true }
+          { text: 'Diária', bold: true },
+          { text: 'Regular', bold: true }
         ],
         onClick: function (dialog, index) {
           if (index === 1) window.setTimeout(function () { openTaskModal(false, null); }, 0);
@@ -572,7 +589,6 @@
       var currentRepeatType = 'weekday';
       var currentWeekdays = [selectedDate.getDay()];
       var currentMonthdays = [selectedDate.getDate()];
-      // Apenas o mês selecionado/atual fica marcado por padrão ao criar nova tarefa
       var currentMonths = [selectedDate.getMonth()];
 
       if (isRecurring && currentTask && currentTask.routineId) {
@@ -714,6 +730,7 @@
               }
 
               var routineId = (currentTask && currentTask.routineId) ? currentTask.routineId : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+              var existingRoutine = recurringTasks.find(function(r) { return r.id === routineId; });
 
               var routine = {
                 id: routineId,
@@ -726,12 +743,39 @@
                 weekdays: selectedWeekdays,
                 monthdays: selectedMonthdays,
                 months: selectedMonths,
-                startDate: dateKey,
-                skippedDates: []
+                startDate: existingRoutine ? existingRoutine.startDate : dateKey,
+                skippedDates: existingRoutine ? (existingRoutine.skippedDates || []) : []
               };
 
               var nextRoutines = recurringTasks.filter(function(r) { return r.id !== routineId; }).concat(routine);
-              if (saveRecurringTasks(nextRoutines)) renderCalendar();
+
+              if (saveRecurringTasks(nextRoutines)) {
+                // Atualiza todas as instâncias existentes em tasksByDate (memória e localStorage)
+                Object.keys(tasksByDate).forEach(function (dKey) {
+                  var hasChange = false;
+                  tasksByDate[dKey] = tasksByDate[dKey].map(function (t) {
+                    if (t.routineId === routineId) {
+                      hasChange = true;
+                      return {
+                        title: title,
+                        description: description,
+                        time: time,
+                        endTime: endTime,
+                        priority: priority,
+                        completed: t.completed,
+                        routineId: routineId
+                      };
+                    }
+                    return t;
+                  });
+
+                  if (hasChange) {
+                    saveTasks(dKey, null);
+                  }
+                });
+
+                renderCalendar();
+              }
             } else {
               var previousTasks = tasksByDate[dateKey];
               var currentDayTasks = (tasksByDate[dateKey] || []).slice();
@@ -773,7 +817,6 @@
           var tInput = dialogEl.querySelector('#task-form-title');
           if (tInput) { tInput.focus(); }
 
-          // Aplicação Dinâmica da Cor da Prioridade no Select
           var prioritySelect = dialogEl.querySelector('#task-form-priority');
           if (prioritySelect) {
             var updatePriorityStyle = function () {
