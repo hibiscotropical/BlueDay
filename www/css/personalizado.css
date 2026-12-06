@@ -468,6 +468,25 @@ body::-webkit-scrollbar,
     border: 1px solid #f44336;
 }
 
+.task-kind-badge {
+    display: inline-block;
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border: 1px solid #7890a8;
+    border-radius: 4px;
+    background: #35485c;
+    color: #d0deec;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.task-kind-meta {
+    border-color: #53c5bf;
+    background: #1d5c63;
+    color: #b6f4f1;
+}
+
 .task-delete-button {
     display: grid;
     width: 44px;
@@ -1645,11 +1664,371 @@ body::-webkit-scrollbar,
 }
 
 /* ==========================================
+   METAS
+   ========================================== */
+.goals-content {
+    min-height: 100%;
+    padding: 22px 20px 36px;
+    box-sizing: border-box;
+}
+
+.goals-heading {
+    margin-bottom: 20px;
+}
+
+.goals-heading h1 {
+    margin: 0 0 6px;
+    color: #f6f8fa;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.goals-heading p,
+.goal-description,
+.goal-deadline,
+.goal-progress-label {
+    color: #c3d3de;
+}
+
+.goals-heading p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.goals-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.goal-card {
+    overflow: hidden;
+    border: 1px solid rgb(135 180 215 / 12%);
+    border-radius: 20px;
+    background: rgb(8 28 49 / 78%);
+    box-shadow: 0 10px 25px rgb(4 30 50 / 20%);
+}
+
+.goal-photo {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    background: rgb(0 0 0 / 12%);
+}
+
+.goal-photo[hidden] {
+    display: none;
+}
+
+.goal-card-body {
+    padding: 17px;
+}
+
+.goal-title {
+    margin: 0 0 8px;
+    color: #f6f8fa;
+    font-size: 19px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.goal-description {
+    margin: 0 0 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.goal-deadline,
+.goal-routine-name {
+    margin: 0 0 14px;
+    font-size: 13px;
+}
+
+.goal-routine-name {
+    color: #9fd1ff;
+    font-weight: 700;
+}
+
+.goal-progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+    font-size: 12px;
+}
+
+.goal-progress-label strong {
+    flex: 0 0 auto;
+    color: #f6f8fa;
+}
+
+.goal-progress-track {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: rgb(156 185 209 / 24%);
+}
+
+.goal-progress-bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2874b5, #55c5d5);
+    transition: width 180ms ease;
+}
+
+.goal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.goal-actions button,
+.goal-link-button,
+.goals-add-button {
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #2874b5;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+}
+
+.goal-actions .goal-delete-button {
+    background: #823947;
+}
+
+.goal-link-button {
+    margin: 0 0 14px;
+    background: #245c86;
+}
+
+.goals-empty {
+    padding: 30px 20px;
+    border-radius: 20px;
+    background: rgb(8 28 49 / 62%);
+    color: #c3d3de;
+    text-align: center;
+}
+
+.goals-empty[hidden] {
+    display: none;
+}
+
+.goals-empty > .mdi {
+    color: #83b9e3;
+    font-size: 42px;
+}
+
+.goals-empty h2 {
+    margin: 10px 0 6px;
+    color: #f6f8fa;
+    font-size: 18px;
+}
+
+.goals-empty p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.goals-add-button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+    min-height: 50px;
+}
+
+.goal-form {
+    display: flex;
+    max-height: 62vh;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 4px 2px;
+}
+
+.goal-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.goal-form-field label {
+    color: #294d67;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.goal-form-field input,
+.goal-form-field textarea,
+.goal-form-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #b9cad7;
+    border-radius: 9px;
+    background: #fff;
+    color: #17324d;
+    font: inherit;
+}
+
+.goal-form-field input[type="file"] {
+    padding: 8px;
+}
+
+.goal-form-field small {
+    color: #60798b;
+}
+
+.goal-form-image-preview img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 180px;
+    margin: 0 auto;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.goal-form-image-preview img[hidden] {
+    display: none;
+}
+
+.goal-image-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.goal-image-editor[hidden] {
+    display: none;
+}
+
+.goal-image-editor > label {
+    color: #294d67;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.goal-image-editor select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #b9cad7;
+    border-radius: 9px;
+    background: #fff;
+    color: #17324d;
+    font: inherit;
+}
+
+.goal-image-crop-frame {
+    position: relative;
+    width: 240px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    margin: 4px auto;
+    border-radius: 10px;
+    background: #102b46;
+    box-shadow: inset 0 0 0 1px rgb(23 50 77 / 35%);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.goal-image-crop-frame:active {
+    cursor: grabbing;
+}
+
+.goal-image-crop-frame:focus-visible {
+    outline: 3px solid #4b9bd5;
+    outline-offset: 3px;
+}
+
+.goal-image-crop-source {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    max-height: none;
+    pointer-events: none;
+    user-select: none;
+}
+
+.goal-image-editor input[type="range"] {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: #247db5;
+}
+
+.goal-image-zoom-value {
+    margin-left: 4px;
+    color: #60798b;
+    font-weight: 400;
+}
+
+.goal-image-editor small {
+    color: #60798b;
+    line-height: 1.4;
+}
+
+.goal-crop-cancel {
+    align-self: flex-start;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: #294d67;
+    font: inherit;
+}
+
+.goal-remove-image {
+    align-self: flex-start;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: #a93545;
+    font: inherit;
+}
+
+.app-light-theme .goals-heading h1,
+.app-light-theme .goal-title,
+.app-light-theme .goal-progress-label strong,
+.app-light-theme .goals-empty h2 {
+    color: #17324d;
+}
+
+.app-light-theme .goals-heading p,
+.app-light-theme .goal-description,
+.app-light-theme .goal-deadline,
+.app-light-theme .goal-progress-label,
+.app-light-theme .goals-empty {
+    color: #4b647b;
+}
+
+.app-light-theme .goal-card,
+.app-light-theme .goals-empty {
+    border-color: rgb(49 111 164 / 12%);
+    background: rgb(255 255 255 / 90%);
+    box-shadow: 0 10px 25px rgb(23 50 77 / 8%);
+}
+
+/* ==========================================
    9. RESPONSIVIDADE & TEMA CLARO (LIGHT THEME)
    ========================================== */
 @media (max-width: 360px) {
     .report-content,
-    .settings-content {
+    .settings-content,
+    .goals-content {
         padding-right: 16px;
         padding-left: 16px;
     }

@@ -20,6 +20,10 @@ var app = new Framework7({
       url: 'index.html',
 	  on: {
 			pageBeforeIn: function (event, page) {
+			  if (window.applyAppLanguage) window.applyAppLanguage(page.el);
+			  if (window.refreshTaskCalendar) {
+			    window.refreshTaskCalendar();
+			  }
 			  if (window.refreshUserProfile) {
 			    window.refreshUserProfile(page.el);
 			  }
@@ -42,6 +46,7 @@ var app = new Framework7({
       url: 'outra.html',
 	  on: {
 			pageBeforeIn: function (event, page) {
+			  if (window.applyAppLanguage) window.applyAppLanguage(page.el);
 			  if (window.refreshReport) {
 			    window.refreshReport(page.el);
 			  }
@@ -63,10 +68,25 @@ var app = new Framework7({
 		  }
     },
     {
+      path: '/metas/',
+      url: 'metas.html',
+      on: {
+        pageBeforeIn: function (event, page) {
+          if (window.applyAppLanguage) window.applyAppLanguage(page.el);
+          if (window.refreshGoals) window.refreshGoals(page.el);
+          if (window.refreshUserProfile) window.refreshUserProfile(page.el);
+        },
+        pageInit: function (event, page) {
+          if (window.initializeGoals) window.initializeGoals(page.el);
+        }
+      }
+    },
+    {
       path: '/notificacoes/',
       url: 'notificacoes.html',
 	  on: {
 			pageBeforeIn: function (event, page) {
+			  if (window.applyAppLanguage) window.applyAppLanguage(page.el);
 			  if (window.refreshSettings) {
 			    window.refreshSettings(page.el);
 			  }

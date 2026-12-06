@@ -6,7 +6,7 @@
     <meta name="viewport"
         content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#102b46">
+    <meta name="theme-color" content="#f3f8fc">
     <title>Configurações</title>
     <link rel="stylesheet" href="lib/framework7-bundle.min.css">
     <link rel="stylesheet" href="css/personalizado.css">
@@ -119,6 +119,23 @@
 
                             <details class="settings-accordion">
                                 <summary>
+                                    <i class="mdi mdi-translate" aria-hidden="true"></i>
+                                    <span>Idioma</span>
+                                    <span class="settings-chevron" aria-hidden="true">
+                                        <i class="mdi mdi-chevron-down"></i>
+                                    </span>
+                                </summary>
+                                <div class="settings-accordion-content">
+                                    <label for="settings-language">Idioma da interface</label>
+                                    <select id="settings-language" class="settings-language">
+                                        <option value="pt">Português</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+                            </details>
+
+                            <details class="settings-accordion">
+                                <summary>
                                     <i class="mdi mdi-bell" aria-hidden="true"></i>
                                     <span>Notificações</span>
                                     <span class="settings-chevron" aria-hidden="true">
@@ -168,7 +185,7 @@
   </summary>
   <div class="settings-accordion-content">
     <p>
-      O <strong>Blue Day</strong> é um gerenciador de tarefas diárias focado em produtividade e organização pessoal. Com ele, você planeja suas rotinas diárias e acompanha o progresso em um calendário dinâmico.
+      <strong>Blue Day</strong> é um gerenciador de tarefas diárias focado em produtividade e organização pessoal. Com ele, você planeja suas rotinas diárias e acompanha o progresso em um calendário dinâmico.
     </p>
 
     <p style="margin-top: 10px; font-weight: 700; color: #f6f8fa;">Como utilizar:</p>
@@ -179,6 +196,9 @@
       </li>
       <li>
         <strong>Tarefas Recorrentes:</strong> Ao escolher a opção <em>Regular</em>, você pode configurar a repetição por dias da semana, dias do mês (1 a 31) ou meses específicos.
+      </li>
+      <li>
+        <strong>Metas:</strong> Vincule uma tarefa regular a uma meta ou adicione ações em datas escolhidas. Ao selecionar a foto, escolha o formato, ajuste o zoom e arraste para definir o enquadramento. O progresso aumenta assim que uma ocorrência prevista até o prazo é concluída.
       </li>
       <li>
         <strong>Lembretes Automáticos:</strong> Ao definir um horário ou prazo de término, o aplicativo envia uma notificação com som 15 minutos antes.
@@ -192,7 +212,7 @@
     </ul>
 
     <p style="margin-top: 12px; font-size: 12px; color: #8fa8b0; text-align: center;">
-      Versão 1.0.8 - BETA
+      Versão 1.0.10
     </p>
   </div>
 </details>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#102b46">
+    <title>Metas</title>
+    <link rel="stylesheet" href="lib/framework7-bundle.min.css">
+    <link rel="stylesheet" href="css/personalizado.css">
+    <link rel="stylesheet" href="css/materialdesignicons.min.css">
+</head>
+
+<body>
+    <div id="app">
+        <div class="view view-main">
+            <div data-name="metas" class="page report-page goals-page">
+                <div class="navbar">
+                    <div class="navbar-bg"></div>
+                    <div class="navbar-inner">
+                        <div class="left">
+                            <a href="#" data-panel=".panel-left" class="link panel-open" aria-label="Abrir menu">
+                                <i class="mdi mdi-menu"></i>
+                            </a>
+                        </div>
+                        <div class="title">Metas</div>
+                        <div class="right"></div>
+                    </div>
+                </div>
+                <div class="page-content">
+                    <main class="goals-content">
+                        <header class="goals-heading">
+                            <h1>Seus próximos passos</h1>
+                            <p>Defina o que deseja alcançar e acompanhe seu progresso.</p>
+                        </header>
+                        <section class="goals-list" aria-label="Suas metas"></section>
+                        <section class="goals-empty" hidden>
+                            <i class="mdi mdi-bullseye-arrow" aria-hidden="true"></i>
+                            <h2>Você ainda não tem metas</h2>
+                            <p>Crie uma meta, vincule tarefas regulares e acompanhe cada ocorrência concluída.</p>
+                        </section>
+                        <button class="goals-add-button" type="button">
+                            <i class="mdi mdi-plus" aria-hidden="true"></i>
+                            Nova meta
+                        </button>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" src="lib/framework7-bundle.min.js"></script>
+    <script type="text/javascript" src="lib/jquery-3.7.0.min.js"></script>
+    <script type="text/javascript" src="js/routes.js"></script>
+    <script src="cordova.js"></script>
+</body>
+
+</html>

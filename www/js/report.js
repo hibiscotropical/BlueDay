@@ -1,4 +1,12 @@
 (function () {
+  function t(message, values) {
+    return window.t ? window.t(message, values) : message;
+  }
+
+  function appLocale() {
+    return window.getAppLocale ? window.getAppLocale() : 'pt-BR';
+  }
+
   window.initializeReport = function (pageElement) {
     var page = pageElement && pageElement.el ? pageElement.el : pageElement;
     var pageRoot = page && page.matches && page.matches('.report-page')
@@ -31,7 +39,7 @@
         !emptyMessage || !emptyAddButton || !stats || !feedback || !completedCount ||
         !completedTotal || !progressRing || !streakCount || !weekChart || !weekChartGrid ||
         !performanceMessage) {
-      throw new Error('Não foi possível inicializar os componentes do relatório.');
+      throw new Error(t('Não foi possível inicializar os componentes do relatório.'));
     }
 
     pageRoot.dataset.reportInitialized = 'true';
@@ -75,9 +83,11 @@
     }
 
     function getMonthTitle(date) {
-      var month = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
-      return 'Visão Geral: ' + month.charAt(0).toLocaleUpperCase('pt-BR') +
-        month.slice(1) + ' ' + date.getFullYear();
+      var month = new Intl.DateTimeFormat(appLocale(), { month: 'long' }).format(date);
+      return t('Visão Geral: {month} {year}', {
+        month: month.charAt(0).toLocaleUpperCase(appLocale()) + month.slice(1),
+        year: date.getFullYear()
+      });
     }
 
     function sanitizeTaskTitle(title) {
@@ -118,7 +128,7 @@
           if (changedDay) window.localStorage.setItem(key, JSON.stringify(tasks[dateKey]));
         }
       } catch (error) {
-        app.dialog.alert('Não foi possível carregar os dados do relatório salvos neste dispositivo.');
+        app.dialog.alert(t('Não foi possível carregar os dados do relatório salvos neste dispositivo.'));
       }
 
       if (changedFutureTasks) {
@@ -145,7 +155,7 @@
         console.error('Não foi possível carregar as rotinas para o relatório.', error);
         if (!routineLoadErrorShown) {
           routineLoadErrorShown = true;
-          app.dialog.alert('Não foi possível calcular a frequência da sua rotina.');
+          app.dialog.alert(t('Não foi possível calcular a frequência da sua rotina.'));
         }
         return [];
       }
@@ -292,7 +302,7 @@
       button.type = 'button';
       button.className = 'report-day ' + getDayStatus(date);
       button.dataset.date = getDateKey(date);
-      button.setAttribute('aria-label', new Intl.DateTimeFormat('pt-BR', {
+      button.setAttribute('aria-label', new Intl.DateTimeFormat(appLocale(), {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       }).format(date));
       button.setAttribute('aria-pressed', String(isSelected));
@@ -400,11 +410,13 @@
         var completionRate = totalTaskCount > 0
           ? Math.round((completedTaskCount / totalTaskCount) * 100)
           : 0;
-        var weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date);
+        var weekday = new Intl.DateTimeFormat(appLocale(), { weekday: 'long' }).format(date);
         var dayDescription = isPlanned
-          ? (isComplete ? 'Dia planejado e concluído.' : 'Dia planejado, mas não concluído.')
-          : 'Dia não planejado; conta como não concluído.';
-        var taskDescription = completedTaskCount + ' de ' + totalTaskCount + ' tarefas concluídas.';
+          ? (isComplete ? t('Dia planejado e concluído.') : t('Dia planejado, mas não concluído.'))
+          : t('Dia não planejado; conta como não concluído.');
+        var taskDescription = t('{completed} de {total} tarefas concluídas.', {
+          completed: completedTaskCount, total: totalTaskCount
+        });
         var description = taskDescription + ' ' + dayDescription;
 
         var dayColumn = document.createElement('div');
@@ -445,7 +457,7 @@
         var status = document.createElement('span');
         status.className = 'report-week-chart-status';
         status.setAttribute('aria-hidden', 'true');
-        status.textContent = isComplete ? 'Feito' : (isPlanned ? 'Pendente' : 'Sem plano');
+        status.textContent = isComplete ? t('Feito') : (isPlanned ? t('Pendente') : t('Sem plano'));
 
         dayColumn.appendChild(dayLabel);
         dayColumn.appendChild(bar);
@@ -493,26 +505,28 @@
       if (freezeCountElement) freezeCountElement.textContent = String(getFreezes());
 
       if (!isSixthDay) {
-        performanceMessage.textContent = 'Cada pequeno passo da sua rotina fortalece sua sequência.';
+        performanceMessage.textContent = t('Cada pequeno passo da sua rotina fortalece sua sequência.');
       } else if (!hasRoutineHistory) {
-        performanceMessage.textContent = 'Planeje pequenas metas para sua rotina e cada semana será uma nova oportunidade de avançar.';
+        performanceMessage.textContent = t('Planeje pequenas metas para sua rotina e cada semana será uma nova oportunidade de avançar.');
       } else if (qualifiesForFreeze && freezeAwarded) {
-        performanceMessage.textContent = 'Parabéns, você concluiu ' + completedDays + ' de ' +
-          weekDays.length + ' dias da semana (' + completionRate +
-          '%) e ganhou 1 congelamento para proteger sua sequência!';
+        performanceMessage.textContent = t('Parabéns, você concluiu {completed} de {total} dias da semana ({rate}%) e ganhou 1 congelamento para proteger sua sequência!', {
+          completed: completedDays, total: weekDays.length, rate: completionRate
+        });
       } else if (qualifiesForFreeze && freezeAlreadyAwarded) {
-        performanceMessage.textContent = 'Parabéns, você concluiu ' + completedDays + ' de ' +
-          weekDays.length + ' dias da semana (' + completionRate +
-          '%) e o congelamento desta semana já foi creditado à sua sequência!';
+        performanceMessage.textContent = t('Parabéns, você concluiu {completed} de {total} dias da semana ({rate}%) e o congelamento desta semana já foi creditado à sua sequência!', {
+          completed: completedDays, total: weekDays.length, rate: completionRate
+        });
       } else {
-        performanceMessage.textContent = 'Você concluiu ' + completedDays + ' de ' +
-          weekDays.length + ' dias da semana (' + completionRate +
-          '%); para ganhar o congelamento, é necessário superar 80% de frequência.';
+        performanceMessage.textContent = t('Você concluiu {completed} de {total} dias da semana ({rate}%); para ganhar o congelamento, é necessário superar 80% de frequência.', {
+          completed: completedDays, total: weekDays.length, rate: completionRate
+        });
       }
 
       if (!hasMonthTasks) {
-        emptyTitle.textContent = hasAnyTasks ? 'Nenhuma atividade neste mês' : 'Seu relatório começa com uma tarefa';
-        emptyMessage.textContent = hasAnyTasks ? 'Escolha outro mês no calendário ou adicione uma tarefa.' : 'Adicione uma tarefa para começar a acompanhar seu progresso.';
+        emptyTitle.textContent = hasAnyTasks ? t('Nenhuma atividade neste mês') : t('Seu relatório começa com uma tarefa');
+        emptyMessage.textContent = hasAnyTasks
+          ? t('Escolha outro mês no calendário ou adicione uma tarefa.')
+          : t('Adicione uma tarefa para começar a acompanhar seu progresso.');
       }
     }
 
@@ -652,21 +666,21 @@
       event.preventDefault();
       var taskDateKey = getDateKey(selectedDate);
       if (taskDateKey < getDateKey(today)) {
-        app.dialog.alert('Não é possível adicionar tarefas a dias anteriores.');
+        app.dialog.alert(t('Não é possível adicionar tarefas a dias anteriores.'));
         return;
       }
-      app.dialog.prompt('Digite a tarefa para este dia:', 'Nova tarefa', function (value) {
+      app.dialog.prompt(t('Digite a tarefa para este dia:'), t('Nova tarefa'), function (value) {
         var title = typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim() : '';
         if (!title) return;
         if (title.length > maxTaskTitleLength) {
-          app.dialog.alert('A tarefa deve ter no máximo ' + maxTaskTitleLength + ' caracteres.');
+          app.dialog.alert(t('A tarefa deve ter no máximo {max} caracteres.', { max: maxTaskTitleLength }));
           return;
         }
 
         var currentDate = new Date();
         currentDate.setHours(0, 0, 0, 0);
         if (taskDateKey < getDateKey(currentDate)) {
-          app.dialog.alert('Não é possível adicionar tarefas a dias anteriores.');
+          app.dialog.alert(t('Não é possível adicionar tarefas a dias anteriores.'));
           return;
         }
 
@@ -677,7 +691,7 @@
         try {
           window.localStorage.setItem(dayStorageKey, JSON.stringify(nextTasks));
         } catch (error) {
-          app.dialog.alert('Não foi possível salvar a tarefa.');
+          app.dialog.alert(t('Não foi possível salvar a tarefa.'));
           return;
         }
 

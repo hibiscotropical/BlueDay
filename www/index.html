@@ -7,7 +7,7 @@
         content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <!-- Color theme for statusbar (Android only) -->
-    <meta name="theme-color" content="#102b46">
+    <meta name="theme-color" content="#f3f8fc">
     <!-- Your app title -->
     <title>Blue Day</title>
     <!-- Path to Framework7 Library Bundle CSS -->
@@ -56,6 +56,17 @@
                                 <!-- TEXTO E BADGE-->
                                 <div class="item-inner">
                                     <div class="item-title">Relatório</div>
+                                    <div class="item-after"></div>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/metas/" class="link item-panel item-link item-content panel-close">
+                                <div class="item-media">
+                                    <i class="mdi mdi-bullseye-arrow"></i>
+                                </div>
+                                <div class="item-inner">
+                                    <div class="item-title">Metas</div>
                                     <div class="item-after"></div>
                                 </div>
                             </a>
@@ -146,8 +157,10 @@
 	<!-- jQuery -->
 	<script type="text/javascript" src="lib/jquery-3.7.0.min.js"></script>	
     <!-- Roteamento do app-->
+	<script type="text/javascript" src="js/i18n.js"></script>
     <script type="text/javascript" src="js/routes.js"></script>
     <script type="text/javascript" src="js/tasks.js"></script>
+    <script type="text/javascript" src="js/goals.js"></script>
     <script type="text/javascript" src="js/report.js"></script>
     <script type="text/javascript" src="js/settings.js"></script>
     <script src="cordova.js"></script>

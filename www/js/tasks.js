@@ -1,4 +1,12 @@
 (function () {
+  function t(message, values) {
+    return window.t ? window.t(message, values) : message;
+  }
+
+  function appLocale() {
+    return window.getAppLocale ? window.getAppLocale() : 'pt-BR';
+  }
+
   // Configuração das Notificações Globais Diárias (09:00 e 20:00)
   function setupDailyNotifications() {
     var localNotifications = window.cordova && window.cordova.plugins &&
@@ -10,30 +18,30 @@
       // 1. Notificação das 09:00 (Lembrete matinal)
       localNotifications.schedule({
         id: 4101,
-        title: 'Day List - Planejamento Diário',
-        text: 'Bom dia! Abra o aplicativo para consultar suas tarefas de hoje.',
+        title: t('Day List - Planejamento Diário'),
+        text: t('Bom dia! Abra o aplicativo para consultar suas tarefas de hoje.'),
         trigger: { every: { hour: 9, minute: 0 } },
         androidAllowWhileIdle: true,
         foreground: true,
         priority: 2,
         androidChannelId: 'daylist_default_msn_v1',
-        androidChannelName: 'Notificações do Blue Day',
-        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        androidChannelName: t('Notificações do Blue Day'),
+        androidChannelDescription: t('Lembretes e avisos gerais do aplicativo.'),
         sound: 'res://msn'
       });
 
       // 2. Notificação das 20:00 (Resumo noturno)
       localNotifications.schedule({
         id: 4102,
-        title: 'Day List - Resumo do Dia',
-        text: 'Boa noite! Abra o aplicativo para conferir suas tarefas concluídas e pendentes.',
+        title: t('Day List - Resumo do Dia'),
+        text: t('Boa noite! Abra o aplicativo para conferir suas tarefas concluídas e pendentes.'),
         trigger: { every: { hour: 20, minute: 0 } },
         androidAllowWhileIdle: true,
         foreground: true,
         priority: 2,
         androidChannelId: 'daylist_default_msn_v1',
-        androidChannelName: 'Notificações do Blue Day',
-        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        androidChannelName: t('Notificações do Blue Day'),
+        androidChannelDescription: t('Lembretes e avisos gerais do aplicativo.'),
         sound: 'res://msn'
       });
     }
@@ -54,6 +62,7 @@
   }
 
   document.addEventListener('deviceready', setupDailyNotifications, false);
+  window.refreshDailyNotifications = setupDailyNotifications;
 
   window.initializeTaskCalendar = function (pageElement) {
     var page = pageElement && pageElement.el ? pageElement.el : pageElement;
@@ -104,11 +113,11 @@
     }
 
     function formatDate(date, options) {
-      return new Intl.DateTimeFormat('pt-BR', options).format(date);
+      return new Intl.DateTimeFormat(appLocale(), options).format(date);
     }
 
     function capitalize(text) {
-      return text.charAt(0).toLocaleUpperCase('pt-BR') + text.slice(1);
+      return text.charAt(0).toLocaleUpperCase(appLocale()) + text.slice(1);
     }
 
     function sanitizeTaskTitle(title) {
@@ -203,17 +212,17 @@
         try {
           localNotifications.schedule({
             id: notifId,
-            title: 'Lembrete de Tarefa: ' + task.title,
+            title: t('Lembrete de tarefa: {title}', { title: task.title }),
             text: task.endTime
-              ? 'Atenção! O prazo encerra às ' + task.endTime + '.'
-              : 'Sua tarefa começa às ' + task.time + '.',
+              ? t('Atenção! O prazo encerra às {time}.', { time: task.endTime })
+              : t('Sua tarefa começa às {time}.', { time: task.time }),
             trigger: { at: reminderDate },
             androidAllowWhileIdle: true,
             foreground: true,
             priority: 2,
             androidChannelId: 'daylist_deadline_red_v1',
-            androidChannelName: 'Alertas de prazo',
-            androidChannelDescription: 'Avisos sonoros antes do término das tarefas.',
+            androidChannelName: t('Alertas de prazo'),
+            androidChannelDescription: t('Avisos sonoros antes do término das tarefas.'),
             androidChannelImportance: 'IMPORTANCE_HIGH',
             androidChannelEnableVibration: true,
             sound: 'res://red'
@@ -269,6 +278,13 @@
         if (typeof task.routineId === 'string') {
           normalized.routineId = task.routineId;
         }
+        if (typeof task.goalId === 'string') {
+          normalized.goalId = task.goalId;
+        }
+        if (task.goalTask === true && typeof task.goalTaskId === 'string') {
+          normalized.goalTask = true;
+          normalized.goalTaskId = task.goalTaskId;
+        }
         return normalized;
       });
     }
@@ -319,7 +335,9 @@
             monthdays: Array.isArray(routine.monthdays) ? routine.monthdays : [],
             months: Array.isArray(routine.months) && routine.months.length > 0 ? routine.months : allMonths,
             startDate: routine.startDate,
-            skippedDates: routine.skippedDates || []
+            skippedDates: routine.skippedDates || [],
+            endDate: routine.endDate,
+            goalId: typeof routine.goalId === 'string' ? routine.goalId : ''
           };
         });
       } catch (error) { return []; }
@@ -329,9 +347,10 @@
       try {
         window.localStorage.setItem(recurringStorageKey, JSON.stringify(nextTasks));
         recurringTasks = nextTasks;
+        if (window.refreshGoals) window.refreshGoals();
         return true;
       } catch (error) {
-        app.dialog.alert('Não foi possível salvar a tarefa padrão.');
+        app.dialog.alert(t('Não foi possível salvar a tarefa padrão.'));
         return false;
       }
     }
@@ -344,6 +363,7 @@
 
       recurringTasks.forEach(function (routine) {
         if (dateKey < routine.startDate) return;
+        if (routine.endDate && dateKey > routine.endDate) return;
         if (routine.skippedDates && routine.skippedDates.indexOf(dateKey) !== -1) return;
         if (dayTasks.some(function (task) { return task.routineId === routine.id; })) return;
 
@@ -364,7 +384,8 @@
           endTime: routine.endTime || '',
           description: routine.description || '',
           priority: routine.priority || 'baixa',
-          routineId: routine.id
+          routineId: routine.id,
+          goalId: routine.goalId || ''
         });
         changed = true;
       });
@@ -417,6 +438,7 @@
         var timeSpan = document.createElement('span');
         var descSpan = document.createElement('span');
         var priorityBadge = document.createElement('span');
+        var taskKindBadge = document.createElement('span');
         var deleteButton = document.createElement('button');
         var deleteIcon = document.createElement('i');
 
@@ -437,7 +459,7 @@
 
         var timeText = task.time || '';
         if (task.endTime) {
-          timeText = (timeText ? timeText + ' - ' : 'Até ') + task.endTime;
+          timeText = (timeText ? timeText + ' - ' : t('Até') + ' ') + task.endTime;
         }
         timeSpan.className = 'task-time';
         timeSpan.textContent = timeText;
@@ -448,11 +470,23 @@
         descSpan.hidden = !task.description;
 
         priorityBadge.className = 'task-priority-badge priority-' + (task.priority || 'baixa');
-        priorityBadge.textContent = (task.priority || 'baixa').toUpperCase();
+        var priorityLabels = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
+        priorityBadge.textContent = t(priorityLabels[task.priority] || 'Baixa').toLocaleUpperCase(appLocale());
 
         var titleContainer = document.createElement('div');
         titleContainer.className = 'task-title-container';
         titleContainer.appendChild(title);
+        if (task.goalTask === true || task.routineId) {
+          taskKindBadge.className = 'task-kind-badge ' +
+            (task.goalTask === true ? 'task-kind-meta' : 'task-kind-routine');
+          taskKindBadge.textContent = t(task.goalTask === true ? 'AÇÃO DE META' : 'REGULAR');
+          taskKindBadge.setAttribute('aria-label', task.goalTask === true
+            ? t('Ação que conta para o progresso da meta')
+            : (task.goalId
+              ? t('Tarefa regular vinculada a uma meta; esta ocorrência conta para o progresso')
+              : t('Tarefa regular')));
+          titleContainer.appendChild(taskKindBadge);
+        }
         titleContainer.appendChild(priorityBadge);
 
         textContent.appendChild(titleContainer);
@@ -475,11 +509,13 @@
         scheduleDeadlineNotification(task, dateKey);
       });
 
-      taskCount.textContent = pendingTasks === 1 ? 'Você tem 1 tarefa pendente' : 'Você tem ' + pendingTasks + ' tarefas pendentes';
+      taskCount.textContent = pendingTasks === 1
+        ? t('Você tem {count} tarefa pendente', { count: pendingTasks })
+        : t('Você tem {count} tarefas pendentes', { count: pendingTasks });
       taskDateNotice.hidden = canCompleteTasks;
       taskDateNotice.textContent = selectedDayIsFuture
-        ? 'Você pode planejar tarefas para este dia, mas só poderá marcá-las como concluídas quando ele chegar.'
-        : 'Tarefas de dias anteriores não podem ser marcadas como concluídas.';
+        ? t('Você pode planejar tarefas para este dia, mas só poderá marcá-las como concluídas quando ele chegar.')
+        : t('Tarefas de dias anteriores não podem ser marcadas como concluídas.');
 
       emptyState.hidden = hasTasks;
 
@@ -498,6 +534,7 @@
         } else {
           window.localStorage.removeItem(dayStorageKey);
         }
+        if (window.refreshGoals) window.refreshGoals();
         return true;
       } catch (error) {
         if (previousTasks) tasksByDate[dateKey] = previousTasks;
@@ -508,7 +545,7 @@
     }
 
     function renderCalendar() {
-      var month = capitalize(formatDate(selectedDate, { month: 'long' })).toLocaleUpperCase('pt-BR');
+      var month = capitalize(formatDate(selectedDate, { month: 'long' })).toLocaleUpperCase(appLocale());
       var firstVisibleDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() - 2);
 
       monthLabel.textContent = month + ' ' + selectedDate.getFullYear();
@@ -533,17 +570,50 @@
 
     function showAddTaskOptions() {
       app.dialog.create({
-        title: 'Adicionar tarefa',
-        text: 'Escolha como deseja planejar sua tarefa.',
+        title: t('Adicionar tarefa'),
+        text: t('Escolha como deseja planejar sua tarefa.'),
         buttons: [
-          { text: 'Cancelar' },
-          { text: 'Diária', bold: true },
-          { text: 'Regular', bold: true }
+          { text: t('Cancelar') },
+          { text: t('Diária'), bold: true },
+          { text: t('Regular'), bold: true },
+          { text: t('Tarefa de meta'), bold: true }
         ],
         onClick: function (dialog, index) {
           if (index === 1) window.setTimeout(function () { openTaskModal(false, null); }, 0);
           else if (index === 2) window.setTimeout(function () { openTaskModal(true, null); }, 0);
+          else if (index === 3) window.setTimeout(openGoalTaskSelector, 0);
         }
+      }).open();
+    }
+
+    function openGoalTaskSelector() {
+      var goals;
+      try {
+        var storedGoals = window.localStorage.getItem('day-list-goals');
+        goals = storedGoals ? JSON.parse(storedGoals) : [];
+      } catch (error) {
+        console.error('Não foi possível carregar as metas para criar uma tarefa:', error);
+        app.dialog.alert(t('Não foi possível carregar suas metas salvas.'));
+        return;
+      }
+      if (!Array.isArray(goals) || goals.length === 0) {
+        app.dialog.alert(t('Crie uma meta antes de adicionar uma tarefa de meta.'));
+        return;
+      }
+      app.dialog.create({
+        title: t('Tarefa de meta'),
+        text: t('Escolha a meta desta ação.'),
+        buttons: [{ text: t('Cancelar') }].concat(goals.map(function (goal) {
+          return { text: goal.title, bold: true };
+        })),
+        onClick: function (dialog, index) {
+          if (index < 1) return;
+          var goal = goals[index - 1];
+          window.setTimeout(function () {
+            window.openGoalAction(goal);
+          }, 0);
+        },
+        verticalButtons: true
       }).open();
     }
 
@@ -556,34 +626,38 @@
       });
     }
 
-    function openTaskModal(isRecurring, editIndex) {
+    function openTaskModal(isRecurring, editIndex, goalAssignment) {
       var dateKey = getDateKey(selectedDate);
       var isEditing = editIndex !== null && editIndex !== undefined;
       var currentTask = isEditing ? (tasksByDate[dateKey] || [])[editIndex] : null;
+      var isGoalAction = !!(goalAssignment && goalAssignment.goalAction) ||
+        !!(currentTask && currentTask.goalTask);
 
       var today = new Date();
       today.setHours(0, 0, 0, 0);
       if (!isEditing && dateKey < getDateKey(today)) {
-        app.dialog.alert('Não é possível adicionar tarefas a dias anteriores.');
+        app.dialog.alert(t('Não é possível adicionar tarefas a dias anteriores.'));
         return;
       }
 
       var weekdaysList = [
-        { value: 0, label: 'Dom' }, { value: 1, label: 'Seg' }, { value: 2, label: 'Ter' },
-        { value: 3, label: 'Qua' }, { value: 4, label: 'Qui' }, { value: 5, label: 'Sex' }, { value: 6, label: 'Sáb' }
+        { value: 0, label: t('Dom') }, { value: 1, label: t('Seg') }, { value: 2, label: t('Ter') },
+        { value: 3, label: t('Qua') }, { value: 4, label: t('Qui') }, { value: 5, label: t('Sex') }, { value: 6, label: t('Sáb') }
       ];
 
       var monthsList = [
-        { value: 0, label: 'Jan' }, { value: 1, label: 'Fev' }, { value: 2, label: 'Mar' },
-        { value: 3, label: 'Abr' }, { value: 4, label: 'Mai' }, { value: 5, label: 'Jun' },
-        { value: 6, label: 'Jul' }, { value: 7, label: 'Ago' }, { value: 8, label: 'Set' },
-        { value: 9, label: 'Out' }, { value: 10, label: 'Nov' }, { value: 11, label: 'Dez' }
+        { value: 0, label: t('Jan') }, { value: 1, label: t('Fev') }, { value: 2, label: t('Mar') },
+        { value: 3, label: t('Abr') }, { value: 4, label: t('Mai') }, { value: 5, label: t('Jun') },
+        { value: 6, label: t('Jul') }, { value: 7, label: t('Ago') }, { value: 8, label: t('Set') },
+        { value: 9, label: t('Out') }, { value: 10, label: t('Nov') }, { value: 11, label: t('Dez') }
       ];
 
-      var titleVal = currentTask ? currentTask.title : '';
+      var titleVal = currentTask ? currentTask.title :
+        (goalAssignment && !goalAssignment.goalAction ? goalAssignment.title : '');
       var timeVal = currentTask ? currentTask.time || '' : '';
       var endTimeVal = currentTask ? currentTask.endTime || '' : '';
-      var descVal = currentTask ? currentTask.description || '' : '';
+      var descVal = currentTask ? currentTask.description || '' :
+        (goalAssignment && !goalAssignment.goalAction ? goalAssignment.description : '');
       var priorityVal = currentTask ? currentTask.priority || 'baixa' : 'baixa';
 
       var currentRepeatType = 'weekday';
@@ -602,45 +676,51 @@
       }
 
       var content = '<div class="task-dialog-content">' +
+        (isGoalAction ? '<div class="task-dialog-field">' +
+          '<label for="task-form-date">' + t('Data planejada da ação') + '</label>' +
+          '<input id="task-form-date" type="date" min="' + getDateKey(today) + '"' +
+          (goalAssignment && goalAssignment.targetDate ? ' max="' + escapeHtml(goalAssignment.targetDate) + '"' : '') +
+          ' value="' + dateKey + '"' + (isEditing ? ' disabled' : '') + ' />' +
+          '</div>' : '') +
         '<div class="task-dialog-field">' +
-        '<label for="task-form-title">Tarefa</label>' +
-        '<input id="task-form-title" type="text" maxlength="200" placeholder="Digite o nome da tarefa" value="' + escapeHtml(titleVal) + '" autocomplete="off" />' +
+        '<label for="task-form-title">' + t('Tarefa') + '</label>' +
+        '<input id="task-form-title" type="text" maxlength="200" placeholder="' + t('Digite o nome da tarefa') + '" value="' + escapeHtml(titleVal) + '" autocomplete="off" />' +
         '</div>' +
         '<div class="task-dialog-field">' +
-        '<label for="task-form-desc">Descrição</label>' +
-        '<textarea id="task-form-desc" rows="2" placeholder="Notas ou detalhes da tarefa">' + escapeHtml(descVal) + '</textarea>' +
+        '<label for="task-form-desc">' + t('Descrição') + '</label>' +
+        '<textarea id="task-form-desc" rows="2" placeholder="' + t('Notas ou detalhes da tarefa') + '">' + escapeHtml(descVal) + '</textarea>' +
         '</div>' +
         '<div class="task-dialog-row">' +
         '<div class="task-dialog-field half-field">' +
-        '<label for="task-form-time">Início (Horário)</label>' +
-        '<input id="task-form-time" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 08:00" value="' + timeVal + '" />' +
+        '<label for="task-form-time">' + t('Início (Horário)') + '</label>' +
+        '<input id="task-form-time" type="text" inputmode="numeric" maxlength="5" placeholder="' + t('Ex.: 08:00') + '" value="' + timeVal + '" />' +
         '</div>' +
         '<div class="task-dialog-field half-field">' +
-        '<label for="task-form-endtime">Prazo (Término)</label>' +
-        '<input id="task-form-endtime" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 13:00" value="' + endTimeVal + '" />' +
+        '<label for="task-form-endtime">' + t('Prazo (Término)') + '</label>' +
+        '<input id="task-form-endtime" type="text" inputmode="numeric" maxlength="5" placeholder="' + t('Ex.: 13:00') + '" value="' + endTimeVal + '" />' +
         '</div>' +
         '</div>' +
         '<div class="task-dialog-field">' +
-        '<label for="task-form-priority">Prioridade</label>' +
+        '<label for="task-form-priority">' + t('Prioridade') + '</label>' +
         '<select id="task-form-priority" class="task-priority-select">' +
-        '<option value="baixa"' + (priorityVal === 'baixa' ? ' selected' : '') + '>Baixa (Verde)</option>' +
-        '<option value="media"' + (priorityVal === 'media' ? ' selected' : '') + '>Média (Amarelo)</option>' +
-        '<option value="alta"' + (priorityVal === 'alta' ? ' selected' : '') + '>Alta (Vermelho)</option>' +
+        '<option value="baixa"' + (priorityVal === 'baixa' ? ' selected' : '') + '>' + t('Baixa (Verde)') + '</option>' +
+        '<option value="media"' + (priorityVal === 'media' ? ' selected' : '') + '>' + t('Média (Amarelo)') + '</option>' +
+        '<option value="alta"' + (priorityVal === 'alta' ? ' selected' : '') + '>' + t('Alta (Vermelho)') + '</option>' +
         '</select>' +
         '</div>';
 
       if (isRecurring) {
         content += '<div class="task-dialog-field">' +
-          '<label for="task-form-repeat-type">Frequência da Repetição</label>' +
+          '<label for="task-form-repeat-type">' + t('Frequência da Repetição') + '</label>' +
           '<select id="task-form-repeat-type" class="task-priority-select">' +
-          '<option value="weekday"' + (currentRepeatType === 'weekday' ? ' selected' : '') + '>Dias da semana</option>' +
-          '<option value="monthday"' + (currentRepeatType === 'monthday' ? ' selected' : '') + '>Dias do mês</option>' +
+          '<option value="weekday"' + (currentRepeatType === 'weekday' ? ' selected' : '') + '>' + t('Dias da semana') + '</option>' +
+          '<option value="monthday"' + (currentRepeatType === 'monthday' ? ' selected' : '') + '>' + t('Dias do mês') + '</option>' +
           '</select>' +
           '</div>';
 
         content += '<fieldset id="task-weekday-wrapper" class="task-dialog-field task-weekday-field"' +
           (currentRepeatType !== 'weekday' ? ' style="display:none;"' : '') + '>' +
-          '<legend>Dias da semana</legend><div class="task-weekday-options">';
+          '<legend>' + t('Dias da semana') + '</legend><div class="task-weekday-options">';
         weekdaysList.forEach(function (weekday) {
           var wChecked = currentWeekdays.indexOf(weekday.value) !== -1 ? ' checked' : '';
           content += '<label class="weekday-chip"><input type="checkbox" class="chk-weekday" value="' + weekday.value + '"' + wChecked + '><span>' + weekday.label + '</span></label>';
@@ -649,7 +729,7 @@
 
         content += '<fieldset id="task-monthday-wrapper" class="task-dialog-field task-monthday-field"' +
           (currentRepeatType !== 'monthday' ? ' style="display:none;"' : '') + '>' +
-          '<legend>Dias do mês</legend><div class="task-monthday-grid">';
+          '<legend>' + t('Dias do mês') + '</legend><div class="task-monthday-grid">';
         for (var mDay = 1; mDay <= 31; mDay++) {
           var mChecked = currentMonthdays.indexOf(mDay) !== -1 ? ' checked' : '';
           content += '<label class="monthday-chip"><input type="checkbox" class="chk-monthday" value="' + mDay + '"' + mChecked + '><span>' + mDay + '</span></label>';
@@ -657,7 +737,7 @@
         content += '</div></fieldset>';
 
         content += '<fieldset class="task-dialog-field task-months-field">' +
-          '<legend>Meses do ano</legend><div class="task-month-grid">';
+          '<legend>' + t('Meses do ano') + '</legend><div class="task-month-grid">';
         monthsList.forEach(function (m) {
           var monthChecked = currentMonths.indexOf(m.value) !== -1 ? ' checked' : '';
           content += '<label class="month-chip"><input type="checkbox" class="chk-month" value="' + m.value + '"' + monthChecked + '><span>' + m.label + '</span></label>';
@@ -667,11 +747,12 @@
       content += '</div>';
 
       var taskDialog = app.dialog.create({
-        title: isEditing ? 'Editar tarefa' : (isRecurring ? 'Nova tarefa padrão' : 'Nova tarefa'),
+        title: isEditing ? t('Editar tarefa') :
+          (isGoalAction ? t('Nova tarefa de meta') : (isRecurring ? t('Nova tarefa padrão') : t('Nova tarefa'))),
         content: content,
         buttons: [
-          { text: 'Cancelar' },
-          { text: 'Salvar', bold: true }
+          { text: t('Cancelar') },
+          { text: t('Salvar'), bold: true }
         ],
         onClick: function (dialogInstance, index) {
           if (index === 1) {
@@ -689,11 +770,49 @@
             var priority = prioritySelect ? prioritySelect.value : 'baixa';
 
             if (!title) {
-              app.dialog.alert('Digite o nome da tarefa antes de salvar.');
+              app.dialog.alert(t('Digite o nome da tarefa antes de salvar.'));
               return;
             }
 
-            if (isRecurring) {
+            if (isGoalAction) {
+              var dateInput = dialogEl.querySelector('#task-form-date');
+              var actionDateKey = dateInput ? dateInput.value : dateKey;
+              var actionGoalId = goalAssignment ? goalAssignment.id : (currentTask ? currentTask.goalId : '');
+              var actionDate = isValidDateKey(actionDateKey) ? actionDateKey : '';
+              var todayKey = getDateKey(today);
+              var actionTargetDate = goalAssignment && goalAssignment.targetDate ? goalAssignment.targetDate : '';
+              if (!actionDate || actionDate < todayKey ||
+                  (actionTargetDate && actionDate > actionTargetDate)) {
+                app.dialog.alert(t('Escolha uma data entre hoje e o prazo da meta.'));
+                return;
+              }
+              var actionPreviousTasks = tasksByDate[actionDateKey];
+              var actionDayTasks = (tasksByDate[actionDateKey] || []).slice();
+              var goalTask = {
+                title: title,
+                description: description,
+                completed: isEditing && currentTask ? currentTask.completed : false,
+                time: time,
+                endTime: endTime,
+                priority: priority,
+                goalId: actionGoalId,
+                goalTask: true,
+                goalTaskId: currentTask && currentTask.goalTaskId
+                  ? currentTask.goalTaskId
+                  : Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+              };
+              if (!actionGoalId) {
+                app.dialog.alert(t('Não foi possível identificar a meta desta tarefa.'));
+                return;
+              }
+              if (isEditing) actionDayTasks[editIndex] = goalTask;
+              else actionDayTasks.push(goalTask);
+              tasksByDate = Object.assign({}, tasksByDate);
+              tasksByDate[actionDateKey] = sortTasks(actionDayTasks);
+              var actionParts = actionDateKey.split('-').map(Number);
+              selectedDate = new Date(actionParts[0], actionParts[1] - 1, actionParts[2]);
+              if (saveTasks(actionDateKey, actionPreviousTasks)) renderCalendar();
+            } else if (isRecurring) {
               var repeatType = dialogEl.querySelector('#task-form-repeat-type') ? dialogEl.querySelector('#task-form-repeat-type').value : 'weekday';
 
               var selectedWeekdays = [];
@@ -703,7 +822,7 @@
                 ).map(function (input) { return Number(input.value); });
 
                 if (!selectedWeekdays.length) {
-                  app.dialog.alert('Selecione pelo menos um dia da semana.');
+                  app.dialog.alert(t('Selecione pelo menos um dia da semana.'));
                   return;
                 }
               }
@@ -715,7 +834,7 @@
                 ).map(function (input) { return Number(input.value); });
 
                 if (!selectedMonthdays.length) {
-                  app.dialog.alert('Selecione pelo menos um dia do mês.');
+                  app.dialog.alert(t('Selecione pelo menos um dia do mês.'));
                   return;
                 }
               }
@@ -725,7 +844,7 @@
               ).map(function (input) { return Number(input.value); });
 
               if (!selectedMonths.length) {
-                app.dialog.alert('Selecione pelo menos um mês do ano.');
+                app.dialog.alert(t('Selecione pelo menos um mês do ano.'));
                 return;
               }
 
@@ -744,7 +863,9 @@
                 monthdays: selectedMonthdays,
                 months: selectedMonths,
                 startDate: existingRoutine ? existingRoutine.startDate : dateKey,
-                skippedDates: existingRoutine ? (existingRoutine.skippedDates || []) : []
+                skippedDates: existingRoutine ? (existingRoutine.skippedDates || []) : [],
+                endDate: goalAssignment ? goalAssignment.targetDate : (existingRoutine ? existingRoutine.endDate : ''),
+                goalId: goalAssignment ? goalAssignment.id : (existingRoutine ? existingRoutine.goalId || '' : '')
               };
 
               var nextRoutines = recurringTasks.filter(function(r) { return r.id !== routineId; }).concat(routine);
@@ -763,7 +884,8 @@
                         endTime: endTime,
                         priority: priority,
                         completed: t.completed,
-                        routineId: routineId
+                        routineId: routineId,
+                        goalId: routine.goalId || ''
                       };
                     }
                     return t;
@@ -791,6 +913,13 @@
 
               if (currentTask && currentTask.routineId) {
                 updatedTask.routineId = currentTask.routineId;
+              }
+              if (currentTask && currentTask.goalId) {
+                updatedTask.goalId = currentTask.goalId;
+              }
+              if (currentTask && currentTask.goalTask === true) {
+                updatedTask.goalTask = true;
+                updatedTask.goalTaskId = currentTask.goalTaskId;
               }
 
               if (isEditing) {
@@ -847,21 +976,21 @@
     }
 
     function searchTasks() {
-      app.dialog.prompt('Digite o nome ou parte da tarefa:', 'Pesquisar tarefas', function (value) {
-        var query = value.trim().toLocaleLowerCase('pt-BR');
+      app.dialog.prompt(t('Digite o nome ou parte da tarefa:'), t('Pesquisar tarefas'), function (value) {
+        var query = value.trim().toLocaleLowerCase(appLocale());
         if (!query) return;
 
         var matchingTasks = [];
         Object.keys(tasksByDate).sort().forEach(function (dateKey) {
           tasksByDate[dateKey].forEach(function (task) {
-            if (task.title.toLocaleLowerCase('pt-BR').indexOf(query) !== -1) {
+            if (task.title.toLocaleLowerCase(appLocale()).indexOf(query) !== -1) {
               matchingTasks.push({ dateKey: dateKey, title: task.title, time: sanitizeTaskTime(task.time) });
             }
           });
         });
 
         if (matchingTasks.length === 0) {
-          app.dialog.alert('Nenhuma tarefa encontrada.', 'Pesquisa');
+          app.dialog.alert(t('Nenhuma tarefa encontrada.'), t('Pesquisa'));
           return;
         }
 
@@ -869,7 +998,7 @@
           return '<div>' + match.dateKey + ' — ' + escapeHtml(match.title) + '</div>';
         }).join('');
 
-        app.dialog.alert(resultList, 'Resultados da pesquisa');
+        app.dialog.alert(resultList, t('Resultados da pesquisa'));
       });
     }
 
@@ -905,7 +1034,7 @@
         var today = new Date();
         today.setHours(0, 0, 0, 0);
         if (dateKey !== getDateKey(today)) {
-          app.dialog.alert('As tarefas só podem ser marcadas como concluídas no dia atual.');
+          app.dialog.alert(t('As tarefas só podem ser marcadas como concluídas no dia atual.'));
           renderTasks();
           return;
         }
@@ -926,7 +1055,7 @@
         todayDate.setHours(0, 0, 0, 0);
 
         if (dateKey < getDateKey(todayDate)) {
-          app.dialog.alert('Tarefas de dias anteriores não podem ser editadas.');
+          app.dialog.alert(t('Tarefas de dias anteriores não podem ser editadas.'));
           return;
         }
 
@@ -939,12 +1068,12 @@
 
         if (task.routineId) {
           app.dialog.create({
-            title: 'Excluir ou Editar',
-            text: 'O que deseja fazer com a tarefa padrão "' + escapeHtml(task.title) + '"?',
+            title: t('Excluir ou Editar'),
+            text: t('O que deseja fazer com a tarefa padrão "{title}"?', { title: escapeHtml(task.title) }),
             buttons: [
-              { text: 'Cancelar' },
+              { text: t('Cancelar') },
               {
-                text: 'Somente deste dia',
+                text: t('Somente deste dia'),
                 onClick: function () {
                   var rIdx = -1;
                   for (var i = 0; i < recurringTasks.length; i++) {
@@ -965,7 +1094,7 @@
                 }
               },
               {
-                text: 'Todas as repetições',
+                text: t('Todas as repetições'),
                 bold: true,
                 color: 'red',
                 onClick: function () {
@@ -982,13 +1111,17 @@
             verticalButtons: true
           }).open();
         } else {
-          app.dialog.confirm('Tem certeza de que deseja excluir a tarefa "' + escapeHtml(task.title) + '"?', 'Excluir tarefa', function () {
+          app.dialog.confirm(
+            t('Tem certeza de que deseja excluir a tarefa "{title}"?', { title: escapeHtml(task.title) }),
+            t('Excluir tarefa'),
+            function () {
             var prevTasks = tasksByDate[dateKey];
             tasksByDate = Object.assign({}, tasksByDate);
             tasksByDate[dateKey].splice(taskIndex, 1);
             if (tasksByDate[dateKey].length === 0) delete tasksByDate[dateKey];
             if (saveTasks(dateKey, prevTasks)) renderTasks();
-          });
+            }
+          );
         }
       }
     });
@@ -999,11 +1132,38 @@
     });
 
     searchButton.addEventListener('click', searchTasks);
-    pageRoot.addEventListener('tasks:refresh', function () {
+    window.openGoalRoutine = function (goal) {
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      selectedDate = today;
+      renderCalendar();
+      openTaskModal(true, null, goal);
+    };
+    window.openGoalAction = function (goal) {
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var todayKey = getDateKey(today);
+      if (goal.targetDate < todayKey) {
+        app.dialog.alert(t('Atualize o prazo da meta antes de planejar novas ações.'));
+        return;
+      }
+      selectedDate = today;
+      renderCalendar();
+      openTaskModal(false, null, {
+        id: goal.id,
+        goalAction: true,
+        targetDate: goal.targetDate
+      });
+    };
+    window.cancelGoalTaskNotification = function (task, dateKey) {
+      cancelTaskNotification(task, dateKey);
+    };
+    window.refreshTaskCalendar = function () {
       tasksByDate = loadTasks();
       recurringTasks = loadRecurringTasks();
       renderCalendar();
-    });
+    };
+    pageRoot.addEventListener('tasks:refresh', window.refreshTaskCalendar);
 
     renderCalendar();
   };

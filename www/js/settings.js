@@ -4,6 +4,7 @@
   var taskStoragePrefix = 'day-list-tasks:';
   var legacyTaskStorageKey = 'day-list-tasks';
   var recurringStorageKey = 'day-list-recurring-tasks';
+  var goalsStorageKey = 'day-list-goals';
   var maxProfileNameLength = 60;
   var maxTaskTitleLength = 200;
   var maxBackupFileSize = 10 * 1024 * 1024;
@@ -22,10 +23,16 @@
   var defaultSettings = {
     taskReminders: false,
     dailySummary: false,
-    theme: 'dark'
+    theme: 'light',
+    language: 'en'
   };
 
+  function t(message, values) {
+    return window.t ? window.t(message, values) : message;
+  }
+
   function showError(message) {
+    message = t(message);
     if (window.app && window.app.dialog) {
       window.app.dialog.alert(message);
     } else {
@@ -44,13 +51,14 @@
   }
 
   function readProfile() {
-    var profile = readJson(profileStorageKey, defaultProfile);
+    var localizedDefault = { name: t('Nome do Usuário'), avatar: defaultProfile.avatar };
+    var profile = readJson(profileStorageKey, localizedDefault);
     if (!profile || typeof profile.name !== 'string') {
-      return defaultProfile;
+      return localizedDefault;
     }
     var name = cleanText(profile.name, maxProfileNameLength);
     if (!name) {
-      return defaultProfile;
+      return localizedDefault;
     }
     return {
       name: name,
@@ -64,11 +72,15 @@
 
   function validateText(value, maxLength, label) {
     var cleanValue = cleanText(value, maxLength);
+    var localizedLabel = t(label);
     if (!cleanValue) {
-      throw new Error(label + ' não pode ficar vazio.');
+      throw new Error(t('{label} não pode ficar vazio.', { label: localizedLabel }));
     }
     if (cleanText(value, value.length).length > maxLength) {
-      throw new Error(label + ' deve ter no máximo ' + maxLength + ' caracteres.');
+      throw new Error(t('{label} deve ter no máximo {maxLength} caracteres.', {
+        label: localizedLabel,
+        maxLength: maxLength
+      }));
     }
     return cleanValue;
   }
@@ -85,7 +97,8 @@
     return {
       taskReminders: stored.taskReminders === true,
       dailySummary: stored.dailySummary === true,
-      theme: stored.theme === 'light' ? 'light' : 'dark'
+      theme: stored.theme === 'dark' ? 'dark' : 'light',
+      language: stored.language === 'pt' ? 'pt' : 'en'
     };
   }
 
@@ -100,7 +113,7 @@
     });
     scope.querySelectorAll('.settings-account-avatar').forEach(function (image) {
       image.src = profile.avatar;
-      image.alt = 'Foto de ' + profile.name;
+      image.alt = t('Foto de {name}', { name: profile.name });
     });
   }
 
@@ -126,6 +139,19 @@
     }
   }
 
+  function refreshLocalizedViews() {
+    if (window.applyAppLanguage) window.applyAppLanguage();
+    if (window.refreshTaskCalendar) window.refreshTaskCalendar();
+    if (window.refreshGoals) window.refreshGoals();
+    refreshNotificationLanguage();
+    document.querySelectorAll('.report-page').forEach(function (page) {
+      page.dispatchEvent(new Event('report:refresh'));
+    });
+    document.querySelectorAll('.settings-page').forEach(function (page) {
+      page.dispatchEvent(new Event('settings:refresh'));
+    });
+  }
+
   function saveProfile(profile) {
     try {
       window.localStorage.setItem(profileStorageKey, JSON.stringify(profile));
@@ -143,23 +169,23 @@
     var avatarButtons = avatarOptions.map(function (avatar, index) {
       return '<button class="settings-avatar-option" type="button" aria-pressed="' +
         String(avatar === selectedAvatar) + '" data-profile-avatar-choice="' + avatar +
-        '" aria-label="Escolher foto de perfil ' + (index + 1) + '">' +
+        '" aria-label="' + escapeHtml(t('Escolher foto de perfil {number}', { number: index + 1 })) + '">' +
         '<img src="' + avatar + '" alt=""></button>';
     }).join('');
     var dialog = app.dialog.create({
-      title: 'Editar perfil',
+      title: t('Editar perfil'),
       content: '<div class="task-dialog-content profile-dialog-content">' +
         '<div class="task-dialog-field">' +
-        '<label for="profile-dialog-name">Nome de usuário</label>' +
+        '<label for="profile-dialog-name">' + t('Nome de usuário') + '</label>' +
         '<input id="profile-dialog-name" class="settings-profile-name" type="text" maxlength="60" ' +
         'autocomplete="name" value="' + escapeHtml(profile.name) + '">' +
         '</div>' +
-        '<span class="settings-avatar-label">Escolha uma foto</span>' +
-        '<div class="settings-avatar-options" role="group" aria-label="Fotos de perfil">' +
+        '<span class="settings-avatar-label">' + t('Escolha uma foto') + '</span>' +
+        '<div class="settings-avatar-options" role="group" aria-label="' + t('Fotos de perfil') + '">' +
         avatarButtons + '</div></div>',
       buttons: [
-        { text: 'Cancelar' },
-        { text: 'Salvar', bold: true }
+        { text: t('Cancelar') },
+        { text: t('Salvar'), bold: true }
       ],
       onClick: function (instance, index) {
         if (index !== 1) {
@@ -168,7 +194,7 @@
         var nameInput = instance.$el[0].querySelector('#profile-dialog-name');
         var name;
         try {
-          name = validateText(nameInput.value, maxProfileNameLength, 'O nome do perfil');
+          name = validateText(nameInput.value, maxProfileNameLength, t('O nome do perfil'));
         } catch (error) {
           showError(error.message);
           nameInput.focus();
@@ -220,7 +246,7 @@
 
   function isAppStorageKey(key) {
     return key === profileStorageKey || key === settingsStorageKey ||
-      key === legacyTaskStorageKey || key === recurringStorageKey ||
+      key === legacyTaskStorageKey || key === recurringStorageKey || key === goalsStorageKey ||
       (key && key.indexOf(taskStoragePrefix) === 0);
   }
 
@@ -254,10 +280,28 @@
       var normalized = {
         title: validateText(title, maxTaskTitleLength, 'O título da tarefa'),
         completed: completed,
-        time: normalizeTaskTime(typeof task === 'string' ? '' : task.time)
+        time: normalizeTaskTime(typeof task === 'string' ? '' : task.time),
+        endTime: normalizeTaskTime(typeof task === 'string' ? '' : task.endTime),
+        description: typeof task === 'string' || typeof task.description !== 'string'
+          ? ''
+          : task.description,
+        priority: typeof task !== 'string' && ['baixa', 'media', 'alta'].indexOf(task.priority) !== -1
+          ? task.priority
+          : 'baixa'
       };
       if (typeof task !== 'string' && typeof task.routineId === 'string') {
         normalized.routineId = task.routineId;
+      }
+      if (typeof task !== 'string' && typeof task.goalId === 'string') {
+        normalized.goalId = task.goalId;
+      }
+      if (typeof task !== 'string' && task.goalTask === true) {
+        if (typeof task.goalId !== 'string' || !task.goalId ||
+            typeof task.goalTaskId !== 'string' || !task.goalTaskId) {
+          throw new Error('Uma tarefa de meta no backup está inválida.');
+        }
+        normalized.goalTask = true;
+        normalized.goalTaskId = task.goalTaskId;
       }
       return normalized;
     });
@@ -304,22 +348,42 @@
       throw new Error('As tarefas padrão no backup estão inválidas.');
     }
     return tasks.map(function (task) {
-      if (!task || typeof task.id !== 'string' || !Array.isArray(task.weekdays) ||
-          !isValidDateKey(task.startDate)) {
+      if (!task || typeof task.id !== 'string' || !isValidDateKey(task.startDate)) {
         throw new Error('Uma tarefa padrão no backup está inválida.');
       }
-      var weekdays = task.weekdays.filter(function (day, index, days) {
+      var repeatType = task.repeatType === 'monthday' ? 'monthday' : 'weekday';
+      var weekdays = (Array.isArray(task.weekdays) ? task.weekdays : []).filter(function (day, index, days) {
         return Number.isInteger(day) && day >= 0 && day <= 6 && days.indexOf(day) === index;
       });
-      if (!weekdays.length) {
+      if (repeatType === 'weekday' && !weekdays.length) {
         throw new Error('Uma tarefa padrão precisa ter pelo menos um dia válido.');
+      }
+      var monthdays = Array.isArray(task.monthdays) ? task.monthdays.filter(function (day, index, days) {
+        return Number.isInteger(day) && day >= 1 && day <= 31 && days.indexOf(day) === index;
+      }) : [];
+      if (repeatType === 'monthday' && !monthdays.length) {
+        throw new Error('Uma tarefa padrão precisa ter pelo menos um dia do mês válido.');
+      }
+      var months = Array.isArray(task.months) ? task.months.filter(function (month, index, allMonths) {
+        return Number.isInteger(month) && month >= 0 && month <= 11 && allMonths.indexOf(month) === index;
+      }) : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      if (!months.length || (task.endDate && !isValidDateKey(task.endDate))) {
+        throw new Error('O período de uma tarefa padrão no backup está inválido.');
       }
       return {
         id: task.id,
         title: validateText(task.title, maxTaskTitleLength, 'O título da tarefa padrão'),
+        description: typeof task.description === 'string' ? task.description : '',
         time: normalizeTaskTime(task.time),
+        endTime: normalizeTaskTime(task.endTime),
+        priority: ['baixa', 'media', 'alta'].indexOf(task.priority) !== -1 ? task.priority : 'baixa',
+        repeatType: repeatType,
         weekdays: weekdays,
+        monthdays: monthdays,
+        months: months,
         startDate: task.startDate,
+        endDate: task.endDate || '',
+        goalId: typeof task.goalId === 'string' ? task.goalId : '',
         skippedDates: Array.isArray(task.skippedDates)
           ? task.skippedDates.filter(isValidDateKey)
           : []
@@ -330,8 +394,8 @@
   // --- NOVA LÓGICA ZERO-KNOWLEDGE DE EXPORTAÇÃO ---
   function exportBackup() {
     var passwordDialog = app.dialog.prompt(
-      'Crie uma palavra-passe forte para proteger este backup. Precisará dela para restaurar os dados.',
-      'Proteger Backup',
+      t('Crie uma palavra-passe forte para proteger este backup. Precisará dela para restaurar os dados.'),
+      t('Proteger Backup'),
       function (password) {
         if (!password || password.trim().length < 8) {
           showError('A palavra-passe deve ter pelo menos 8 caracteres.');
@@ -374,7 +438,7 @@
 
       if (window.cordova && window.cordova.platformId === 'android') {
         return saveBackupToAndroid(backupContents).then(function (savedPath) {
-          showError('Backup salvo em ' + savedPath + '.');
+          showError(t('Backup salvo em {path}.', { path: savedPath }));
         });
       }
 
@@ -511,11 +575,15 @@
 
   function notifyViewsOfDataChange() {
     applyProfile();
+    if (window.applyAppLanguage) window.applyAppLanguage();
     window.document.querySelectorAll('.report-page').forEach(function (page) {
       page.dispatchEvent(new Event('report:refresh'));
     });
     window.document.querySelectorAll('.task-page').forEach(function (page) {
       page.dispatchEvent(new Event('tasks:refresh'));
+    });
+    window.document.querySelectorAll('.goals-page').forEach(function (page) {
+      page.dispatchEvent(new Event('goals:refresh'));
     });
     window.document.querySelectorAll('.settings-page').forEach(function (page) {
       page.dispatchEvent(new Event('settings:refresh'));
@@ -546,7 +614,8 @@
     if (localNotifications) {
       localNotifications.cancel([4101, 4102, 4103]);
     }
-    applyTheme('dark');
+    applyTheme(defaultSettings.theme);
+    if (window.applyAppLanguage) window.applyAppLanguage();
     notifyViewsOfDataChange();
     showError('Os dados locais da conta foram apagados.');
   }
@@ -588,14 +657,14 @@
       ? {
         id: 4101,
         hour: 9,
-        title: 'Lembrete de tarefas',
-        text: 'Confira as tarefas planejadas para hoje.'
+        title: t('Lembrete de tarefas'),
+        text: t('Confira as tarefas planejadas para hoje.')
       }
       : {
         id: 4102,
         hour: 20,
-        title: 'Resumo diário',
-        text: 'Seu resumo de hoje está pronto. Abra o Blue Day para conferir suas tarefas concluídas e pendentes.'
+        title: t('Resumo diário'),
+        text: t('Seu resumo de hoje está pronto. Abra o Blue Day para conferir suas tarefas concluídas e pendentes.')
       };
     if (!enabled) {
       try {
@@ -627,8 +696,8 @@
         trigger: { every: { hour: notification.hour, minute: 0 } },
         androidAllowWhileIdle: true,
         androidChannelId: 'daylist_default_msn_v1',
-        androidChannelName: 'Notificações do Blue Day',
-        androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+        androidChannelName: t('Notificações do Blue Day'),
+        androidChannelDescription: t('Lembretes e avisos gerais do aplicativo.'),
         sound: 'res://msn'
       }, function (result) {
         if (result === false) {
@@ -643,6 +712,20 @@
       }, null, { skipPermission: true });
     } catch (error) {
       handleSchedulingFailure(error);
+    }
+  }
+
+  function refreshNotificationLanguage() {
+    var settings = readSettings();
+    var localNotifications = window.cordova && window.cordova.plugins &&
+      window.cordova.plugins.notification && window.cordova.plugins.notification.local;
+    if (!localNotifications) return;
+    currentNotificationSettings = settings;
+    if (settings.taskReminders) {
+      scheduleNotification(localNotifications, 'taskReminders', true);
+    }
+    if (settings.dailySummary) {
+      scheduleNotification(localNotifications, 'dailySummary', true);
     }
   }
 
@@ -666,13 +749,13 @@
         localNotifications.cancel(4103);
         localNotifications.schedule({
           id: 4103,
-          title: 'Teste do Blue Day',
-          text: 'As notificações do aplicativo estão funcionando.',
+          title: t('Teste do Blue Day'),
+          text: t('As notificações do aplicativo estão funcionando.'),
           trigger: { in: 5, unit: 'second' },
           androidAllowWhileIdle: true,
           androidChannelId: 'daylist_default_msn_v1',
-          androidChannelName: 'Notificações do Blue Day',
-          androidChannelDescription: 'Lembretes e avisos gerais do aplicativo.',
+          androidChannelName: t('Notificações do Blue Day'),
+          androidChannelDescription: t('Lembretes e avisos gerais do aplicativo.'),
           sound: 'res://msn'
         }, function (result) {
           if (result === false) {
@@ -779,6 +862,30 @@
         safeData[key] = JSON.stringify(safeTasksByDate);
       } else if (key === recurringStorageKey) {
         safeData[key] = JSON.stringify(validateRecurringTasks(JSON.parse(value)));
+      } else if (key === goalsStorageKey) {
+        var goals = JSON.parse(value);
+        if (!Array.isArray(goals)) {
+          throw new Error('As metas no backup estão inválidas.');
+        }
+        safeData[key] = JSON.stringify(goals.map(function (goal) {
+          if (!goal || typeof goal.id !== 'string' || typeof goal.description !== 'string' ||
+              goal.description.length > 1000 ||
+              !isValidDateKey(goal.createdDate) || !isValidDateKey(goal.targetDate) ||
+              goal.targetDate < goal.createdDate ||
+              (goal.image !== undefined && (typeof goal.image !== 'string' ||
+                goal.image.length > 700000 ||
+                (goal.image && !/^data:image\/(?:jpeg|png|webp);base64,/.test(goal.image))))) {
+            throw new Error('Uma meta no backup está inválida.');
+          }
+          return {
+            id: goal.id,
+            title: validateText(goal.title, 100, 'O título da meta'),
+            description: cleanText(goal.description, 1000),
+            createdDate: goal.createdDate,
+            targetDate: goal.targetDate,
+            image: goal.image || ''
+          };
+        }));
       } else if (key === profileStorageKey) {
         var profile = JSON.parse(value);
         if (!profile || typeof profile.name !== 'string') {
@@ -794,13 +901,15 @@
         if (!settings || typeof settings !== 'object' || Array.isArray(settings) ||
             (settings.theme !== undefined && settings.theme !== 'light' && settings.theme !== 'dark') ||
             (settings.taskReminders !== undefined && typeof settings.taskReminders !== 'boolean') ||
-            (settings.dailySummary !== undefined && typeof settings.dailySummary !== 'boolean')) {
+            (settings.dailySummary !== undefined && typeof settings.dailySummary !== 'boolean') ||
+            (settings.language !== undefined && settings.language !== 'pt' && settings.language !== 'en')) {
           throw new Error('As configurações no backup estão inválidas.');
         }
         safeData[key] = JSON.stringify({
           taskReminders: settings.taskReminders === true,
           dailySummary: settings.dailySummary === true,
-          theme: settings.theme === 'light' ? 'light' : 'dark'
+          theme: settings.theme === 'dark' ? 'dark' : 'light',
+          language: settings.language === 'pt' ? 'pt' : 'en'
         });
       } else {
         safeData[key] = value;
@@ -890,11 +999,12 @@
     var backupPasswordHint = pageRoot.querySelector('.settings-backup-password-hint');
     var notificationTestButton = pageRoot.querySelector('.settings-notification-test');
     var notificationTestStatus = pageRoot.querySelector('.settings-notification-test-status');
+    var languageSelect = pageRoot.querySelector('.settings-language');
 
     if (!profileName || !profileEditor || !accountAvatar ||
         !profileButton || !saveProfileButton || !avatarChoices.length ||
         !deleteDataButton || !backupInput || !exportButton || !importButton ||
-        !notificationTestButton || !notificationTestStatus) {
+        !notificationTestButton || !notificationTestStatus || !languageSelect) {
       throw new Error('Não foi possível inicializar as configurações da conta.');
     }
 
@@ -923,6 +1033,7 @@
       if (themeInput) {
         themeInput.checked = true;
       }
+      languageSelect.value = currentSettings.language;
       applyTheme(currentSettings.theme);
       applyProfile(pageRoot);
       var profile = readProfile();
@@ -930,7 +1041,7 @@
       selectAvatar(profile.avatar);
       
       if (backupPasswordHint) {
-         backupPasswordHint.textContent = 'Uma palavra-passe será solicitada ao exportar. Crie uma senha de pelo menos 8 dígitos.';
+         backupPasswordHint.textContent = t('Uma palavra-passe será solicitada ao exportar. Crie uma senha de pelo menos 8 caracteres.');
       }
     }
 
@@ -941,11 +1052,11 @@
 
     function confirmBackupRestore(validatedData) {
       app.dialog.confirm(
-        'A restauração substituirá tarefas, configurações e perfil salvos neste dispositivo.',
-        'Restaurar backup',
+          t('A restauração substituirá tarefas, configurações e perfil salvos neste dispositivo.'),
+          t('Restaurar backup'),
         function () {
           if (restoreBackup(validatedData)) {
-            showError('O backup foi restaurado.');
+              showError(t('O backup foi restaurado.'));
           }
           clearBackupImportState();
         },
@@ -955,8 +1066,8 @@
 
     function requestEncryptedBackupPassword(encryptedBackup) {
       var passwordDialog = app.dialog.prompt(
-        'Digite a senha usada ao exportar este backup.',
-        'Senha do backup',
+        t('Digite a senha usada ao exportar este backup.'),
+        t('Senha do backup'),
         function (password) {
           Promise.resolve().then(function () {
             return decryptBackup(encryptedBackup, password);
@@ -976,7 +1087,7 @@
         passwordField.attr('type', 'password');
         passwordField.attr('autocomplete', 'off');
         passwordField.attr('autocapitalize', 'off');
-        passwordField.attr('placeholder', 'Senha do backup');
+        passwordField.attr('placeholder', t('Senha do backup'));
         passwordField.focus();
       } else {
         console.error('O modal de senha não disponibilizou um campo de entrada.');
@@ -1011,6 +1122,16 @@
       if (themeChoice) {
         currentSettings.theme = themeChoice.value;
         saveSettings(currentSettings);
+        return;
+      }
+
+      if (event.target === languageSelect) {
+        currentSettings.language = languageSelect.value === 'en' ? 'en' : 'pt';
+        if (saveSettings(currentSettings)) {
+          refreshLocalizedViews();
+        } else {
+          renderSettings();
+        }
         return;
       }
 
@@ -1090,8 +1211,8 @@
 
     deleteDataButton.addEventListener('click', function () {
       app.dialog.confirm(
-        'Esta ação apagará permanentemente as tarefas, o perfil e as configurações salvas neste dispositivo. Não é possível desfazê-la.',
-        'Excluir dados da conta?',
+        t('Esta ação apagará permanentemente as tarefas, o perfil e as configurações salvas neste dispositivo. Não é possível desfazê-la.'),
+        t('Excluir dados da conta?'),
         clearAccountData
       );
     });
@@ -1123,9 +1244,7 @@
     }
     if (event.key === settingsStorageKey) {
       applyTheme(readSettings().theme);
-      document.querySelectorAll('.settings-page').forEach(function (page) {
-        page.dispatchEvent(new Event('settings:refresh'));
-      });
+      refreshLocalizedViews();
     }
   });
 
