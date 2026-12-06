@@ -1151,7 +1151,7 @@ body::-webkit-scrollbar,
 
 .report-week-chart-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     align-items: start;
     gap: clamp(4px, 2vw, 10px);
 }

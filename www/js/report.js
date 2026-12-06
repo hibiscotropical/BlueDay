@@ -219,13 +219,19 @@
 
     function getWeekDays(monday) {
       var weekDays = [];
-      for (var day = 0; day < 6; day += 1) {
+      for (var day = 0; day < 7; day += 1) {
         var date = new Date(monday);
         date.setDate(monday.getDate() + day);
         if (date.getTime() > today.getTime()) continue;
         weekDays.push(date);
       }
       return weekDays;
+    }
+
+    function getWeekAwardKey(date) {
+      var saturday = new Date(getMondayOfWeek(date));
+      saturday.setDate(saturday.getDate() + 5);
+      return getDateKey(saturday);
     }
 
     function getPlannedDays(weekDays, routines) {
@@ -248,11 +254,11 @@
     }
 
     function awardFreezeIfEligible(weekDays, completedDays) {
-      if (today.getDay() !== 6 || !exceedsWeeklyFrequencyThreshold(weekDays, completedDays)) {
+      if (today.getDay() !== 0 || !exceedsWeeklyFrequencyThreshold(weekDays, completedDays)) {
         return false;
       }
 
-      var saturdayKey = getDateKey(today);
+      var saturdayKey = getWeekAwardKey(today);
       if (hasAwardedFreezeThisWeek(saturdayKey)) return false;
 
       setFreezes(getFreezes() + 1);
@@ -385,7 +391,7 @@
     function renderWeekChart(monday, routines, plannedDays) {
       weekChartGrid.replaceChildren();
 
-      for (var day = 0; day < 6; day += 1) {
+      for (var day = 0; day < 7; day += 1) {
         var date = new Date(monday);
         date.setDate(monday.getDate() + day);
         var dateKey = getDateKey(date);
@@ -476,21 +482,21 @@
       var weekDays = getWeekDays(monday);
       var plannedDays = getPlannedDays(weekDays, routines);
       var completedDays = getCompletedDays(weekDays);
-      var isSixthDay = today.getDay() === 6;
+      var isSunday = today.getDay() === 0;
       var hasRoutineHistory = plannedDays.length > 0;
       var completionRate = hasRoutineHistory
         ? Math.round((completedDays / weekDays.length) * 100)
         : 0;
       var qualifiesForFreeze = exceedsWeeklyFrequencyThreshold(weekDays, completedDays);
       var freezeAwarded = awardFreezeIfEligible(weekDays, completedDays);
-      var freezeAlreadyAwarded = isSixthDay && hasAwardedFreezeThisWeek(getDateKey(today));
-      var showWeeklyReport = isSixthDay && hasRoutineHistory;
+      var freezeAlreadyAwarded = isSunday && hasAwardedFreezeThisWeek(getWeekAwardKey(today));
+      var showWeeklyReport = isSunday && hasRoutineHistory && hasMonthTasks;
 
       emptyState.hidden = hasMonthTasks;
       emptyAddButton.hidden = hasMonthTasks;
       stats.hidden = !showWeeklyReport;
       weekChart.hidden = !showWeeklyReport;
-      feedback.hidden = false;
+      feedback.hidden = !hasMonthTasks;
       if (freezesContainer) freezesContainer.style.display = hasMonthTasks ? 'flex' : 'none';
       if (showWeeklyReport) {
         renderWeekChart(monday, routines, plannedDays);
@@ -504,7 +510,7 @@
       streakCount.textContent = String(getCurrentStreak());
       if (freezeCountElement) freezeCountElement.textContent = String(getFreezes());
 
-      if (!isSixthDay) {
+      if (!isSunday) {
         performanceMessage.textContent = t('Cada pequeno passo da sua rotina fortalece sua sequência.');
       } else if (!hasRoutineHistory) {
         performanceMessage.textContent = t('Planeje pequenas metas para sua rotina e cada semana será uma nova oportunidade de avançar.');

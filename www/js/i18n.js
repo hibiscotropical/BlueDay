@@ -30,7 +30,7 @@
     'Dias concluídos na semana': 'Days completed this week',
     'Série Atual': 'Current streak',
     'Frequência semanal por dia': 'Weekly frequency by day',
-    'Os seis dias entram no cálculo; o número sob cada coluna indica tarefas concluídas/previstas. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.': 'All six days count toward the total; the number below each column shows completed/planned tasks. Unplanned days and days with pending tasks count as incomplete.',
+    'Os sete dias entram no cálculo; o número sob cada coluna indica tarefas concluídas/previstas. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.': 'All seven days count toward the total; the number below each column shows completed/planned tasks. Unplanned days and days with pending tasks count as incomplete.',
     'Gráfico de frequência de cada dia da semana': 'Frequency chart for each day of the week',
     'Mensagem motivacional': 'Motivational message',
     'Seus próximos passos': 'Your next steps',
