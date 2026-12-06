@@ -10,9 +10,10 @@ O projeto foi desenvolvido com HTML, JavaScript e Apache Cordova, utilizando uma
 
 ## INTERFACES
 
-| | | |
-| :---: | :---: | :---: |
-| <img width="276" height="473" alt="image" src="https://github.com/user-attachments/assets/686d834e-4a0d-4f97-b499-28e5cb7e0ef1" /> | <img width="274" height="472" alt="image" src="https://github.com/user-attachments/assets/a195d3fe-8437-4827-8c72-a2ae98b2f2db" /> | <img width="273" height="474" alt="image" src="https://github.com/user-attachments/assets/25f34326-dc95-44d4-a794-3bd3bcdf7d69" /> |
+| | | | |
+| :---: | :---: | :---: | :---: |
+| <img width="313" height="492" alt="image" src="https://github.com/user-attachments/assets/bd5b908f-eeaf-4f87-9f42-3d6a60594a59" /> | <img width="307" height="488" alt="image" src="https://github.com/user-attachments/assets/41925e1d-6874-4803-93ac-e9cb9205075c" /> | <img width="306" height="484" alt="image" src="https://github.com/user-attachments/assets/4fc1a849-d40e-4f16-a9fb-8c26fbbf9098" /> | <img width="306" height="485" alt="image" src="https://github.com/user-attachments/assets/906eb6a1-afab-41cd-8df9-008eca4b3f34" /> |
+
 
 </div>
 
@@ -25,6 +26,7 @@ Além disso, o app inclui:
 - calendário mensal para navegação por datas;
 - lista de tarefas por dia, com definição de horários;
 - lista de tarefas padrão (rotina), com definição de dias e horários;
+- seção de metas com foto, descrição, prazo e progresso de tarefas regulares vinculadas;
 - acompanhamento de tarefas pendentes e concluídas;
 - relatório semanal com frequência dos seis dias, de segunda a sábado;
 - recompensa de um congelamento de sequência quando a frequência semanal supera 80%;
@@ -63,7 +65,11 @@ O relatório apresenta:
 
 O congelamento é concedido uma única vez por semana quando o resultado supera 80% (por exemplo, 5 de 6 dias concluídos).
 
-### 3. Perfil e personalização
+### 3. Metas
+
+Na seção **Metas**, é possível criar objetivos com foto, descrição e prazo e vinculá-los a uma tarefa regular. Ao escolher uma foto, ajuste o enquadramento arrastando a imagem, controle o zoom e selecione o formato quadrado, paisagem ou retrato. O progresso considera as ocorrências regulares previstas até o prazo e as ações pontuais adicionadas à meta; cada item concluído conta imediatamente, sem esperar o fim do dia. Metas, imagens, ações e vínculos são incluídos nos backups locais.
+
+### 4. Perfil e personalização
 
 A área de configurações permite:
 
@@ -74,7 +80,7 @@ A área de configurações permite:
 
 A personalização torna a experiência mais amigável e mantém a aplicação vinculada ao perfil do usuário.
 
-### 4. Notificações
+### 5. Notificações
 
 O aplicativo pode enviar lembretes para reforçar a organização do dia. Nas configurações, é possível ativar:
 
@@ -86,7 +92,7 @@ Os prazos de tarefas recebem um alerta sonoro 15 minutos antes do término. O Bl
 
 As notificações dependem das permissões concedidas ao aplicativo no sistema operacional e do plugin de notificações do Cordova.
 
-### 5. Backup e restauração de dados
+### 6. Backup e restauração de dados
 
 A aplicação oferece proteção para os dados locais por meio de backup criptografado.
 
@@ -185,8 +191,9 @@ npx cordova run android
 3. Adicione suas tarefas e defina os horários de realização. Para tarefas padrão, configure também os dias da semana.
 4. Marque cada tarefa como concluída quando necessário.
 5. Acesse o painel de relatórios para acompanhar o desempenho.
-6. Configure as notificações e personalize o perfil do usuário na seção de configurações.
-7. Faça backup dos dados sempre que quiser preservar informações importantes.
+6. Crie metas e vincule tarefas regulares para acompanhar o progresso de cada ocorrência concluída; ações pontuais também podem ser adicionadas à meta.
+7. Configure as notificações e personalize o perfil do usuário na seção de configurações.
+8. Faça backup dos dados sempre que quiser preservar informações importantes.
 
 ## Segurança e privacidade
 
