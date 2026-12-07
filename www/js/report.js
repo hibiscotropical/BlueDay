@@ -200,6 +200,7 @@
     function isRoutineScheduledOnDate(routine, date) {
       var dateKey = getDateKey(date);
       if (dateKey < routine.startDate ||
+          (routine.endDate && dateKey > routine.endDate) ||
           (Array.isArray(routine.skippedDates) && routine.skippedDates.indexOf(dateKey) !== -1)) {
         return false;
       }
@@ -223,6 +224,16 @@
         var date = new Date(monday);
         date.setDate(monday.getDate() + day);
         if (date.getTime() > today.getTime()) continue;
+        weekDays.push(date);
+      }
+      return weekDays;
+    }
+
+    function getFullWeekDays(monday) {
+      var weekDays = [];
+      for (var day = 0; day < 7; day += 1) {
+        var date = new Date(monday);
+        date.setDate(monday.getDate() + day);
         weekDays.push(date);
       }
       return weekDays;
@@ -412,14 +423,17 @@
         var isPlanned = plannedDays.some(function (plannedDate) {
           return getDateKey(plannedDate) === dateKey;
         });
+        var isUpcoming = date.getTime() > today.getTime();
         var isComplete = isDayComplete(date);
         var completionRate = totalTaskCount > 0
           ? Math.round((completedTaskCount / totalTaskCount) * 100)
           : 0;
         var weekday = new Intl.DateTimeFormat(appLocale(), { weekday: 'long' }).format(date);
-        var dayDescription = isPlanned
-          ? (isComplete ? t('Dia planejado e concluído.') : t('Dia planejado, mas não concluído.'))
-          : t('Dia não planejado; conta como não concluído.');
+        var dayDescription = isUpcoming
+          ? (isPlanned ? t('Dia futuro planejado.') : t('Dia futuro.'))
+          : (isPlanned
+            ? (isComplete ? t('Dia planejado e concluído.') : t('Dia planejado, mas não concluído.'))
+            : t('Dia não planejado; conta como não concluído.'));
         var taskDescription = t('{completed} de {total} tarefas concluídas.', {
           completed: completedTaskCount, total: totalTaskCount
         });
@@ -436,6 +450,7 @@
         } else {
           dayColumn.classList.add('is-unplanned');
         }
+        if (isUpcoming) dayColumn.classList.add('is-upcoming');
 
         var dayLabel = document.createElement('span');
         dayLabel.className = 'report-week-chart-label';
@@ -463,7 +478,9 @@
         var status = document.createElement('span');
         status.className = 'report-week-chart-status';
         status.setAttribute('aria-hidden', 'true');
-        status.textContent = isComplete ? t('Feito') : (isPlanned ? t('Pendente') : t('Sem plano'));
+        status.textContent = isUpcoming
+          ? t('Futuro')
+          : (isComplete ? t('Feito') : (isPlanned ? t('Pendente') : t('Sem plano')));
 
         dayColumn.appendChild(dayLabel);
         dayColumn.appendChild(bar);
@@ -480,17 +497,17 @@
       var routines = loadRecurringRoutines();
       var monday = getMondayOfWeek(today);
       var weekDays = getWeekDays(monday);
-      var plannedDays = getPlannedDays(weekDays, routines);
+      var plannedWeekDays = getPlannedDays(getFullWeekDays(monday), routines);
       var completedDays = getCompletedDays(weekDays);
       var isSunday = today.getDay() === 0;
-      var hasRoutineHistory = plannedDays.length > 0;
+      var hasRoutineHistory = plannedWeekDays.length > 0;
       var completionRate = hasRoutineHistory
         ? Math.round((completedDays / weekDays.length) * 100)
         : 0;
       var qualifiesForFreeze = exceedsWeeklyFrequencyThreshold(weekDays, completedDays);
       var freezeAwarded = awardFreezeIfEligible(weekDays, completedDays);
       var freezeAlreadyAwarded = isSunday && hasAwardedFreezeThisWeek(getWeekAwardKey(today));
-      var showWeeklyReport = isSunday && hasRoutineHistory && hasMonthTasks;
+      var showWeeklyReport = hasRoutineHistory;
 
       emptyState.hidden = hasMonthTasks;
       emptyAddButton.hidden = hasMonthTasks;
@@ -499,7 +516,7 @@
       feedback.hidden = !hasMonthTasks;
       if (freezesContainer) freezesContainer.style.display = hasMonthTasks ? 'flex' : 'none';
       if (showWeeklyReport) {
-        renderWeekChart(monday, routines, plannedDays);
+        renderWeekChart(monday, routines, plannedWeekDays);
       } else {
         weekChartGrid.replaceChildren();
       }

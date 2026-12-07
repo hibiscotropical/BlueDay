@@ -28,7 +28,7 @@ Além disso, o app inclui:
 - lista de tarefas padrão (rotina), com definição de dias e horários;
 - seção de metas com foto, descrição, prazo e progresso de tarefas regulares vinculadas;
 - acompanhamento de tarefas pendentes e concluídas;
-- relatório semanal com frequência dos sete dias, exibido no domingo;
+- relatório semanal com frequência acumulada dos sete dias, disponível durante a semana;
 - recompensa de um congelamento de sequência quando a frequência semanal supera 80%;
 - destaque vermelho e prioridade alta visual para tarefas incompletas que passaram do prazo;
 - temas claro e escuro, com paleta azul;
@@ -54,7 +54,7 @@ As tarefas são salvas localmente no dispositivo, de forma persistente, para que
 
 ### 2. Relatório de desempenho
 
-Na página de relatório, o calendário permite consultar o histórico mensal. O resumo semanal é exibido no domingo e considera os sete dias da semana, de segunda a domingo. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
+Na página de relatório, o calendário permite consultar o histórico mensal. O resumo da semana atualiza conforme tarefas e rotinas são planejadas, considerando os sete dias de segunda a domingo. O congelamento por frequência superior a 80% continua sendo concedido somente no domingo. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
 
 O relatório apresenta:
 
