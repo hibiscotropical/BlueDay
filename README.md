@@ -1,6 +1,6 @@
 # Blue Day
 
-**Versão oficial atual: 1.0.9 para Android.**
+**Versão oficial atual: 1.0.10 para Android.**
 
 Blue Day é um aplicativo mobile de organização pessoal que ajuda a planejar tarefas, acompanhar hábitos e manter uma rotina consistente. O usuário pode criar tarefas por data, configurar atividades recorrentes, definir horários e prazos, marcar tarefas como concluídas e acompanhar seu progresso.
 
@@ -28,8 +28,9 @@ Além disso, o app inclui:
 - lista de tarefas padrão (rotina), com definição de dias e horários;
 - seção de metas com foto, descrição, prazo e progresso de tarefas regulares vinculadas;
 - acompanhamento de tarefas pendentes e concluídas;
-- relatório semanal com frequência dos seis dias, de segunda a sábado;
+- relatório semanal com frequência dos sete dias, exibido no domingo;
 - recompensa de um congelamento de sequência quando a frequência semanal supera 80%;
+- destaque vermelho e prioridade alta visual para tarefas incompletas que passaram do prazo;
 - temas claro e escuro, com paleta azul;
 - alertas sonoros para prazos próximos e notificações gerais;
 - perfil personalizado com avatar;
@@ -53,7 +54,7 @@ As tarefas são salvas localmente no dispositivo, de forma persistente, para que
 
 ### 2. Relatório de desempenho
 
-Na página de relatório, o calendário permite consultar o histórico mensal. O resumo semanal é exibido no sábado e considera os seis dias da rotina, de segunda a sábado. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
+Na página de relatório, o calendário permite consultar o histórico mensal. O resumo semanal é exibido no domingo e considera os sete dias da semana, de segunda a domingo. Dias sem planejamento ou com tarefas pendentes contam como não concluídos.
 
 O relatório apresenta:
 
@@ -63,7 +64,7 @@ O relatório apresenta:
 - gráfico diário de tarefas concluídas;
 - feedback motivacional e, ao superar 80% de frequência, um congelamento de um dia para proteger a sequência.
 
-O congelamento é concedido uma única vez por semana quando o resultado supera 80% (por exemplo, 5 de 6 dias concluídos).
+O congelamento é concedido uma única vez por semana quando o resultado supera 80% (6 de 7 dias concluídos).
 
 ### 3. Metas
 

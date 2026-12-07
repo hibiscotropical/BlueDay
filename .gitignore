@@ -40,3 +40,5 @@ build.json
 *.apk
 *.aab
 *idsig
+#documentação técnica
+*DOCUMENTACAO_TECNICA.md
