@@ -103,6 +103,7 @@
     selectedDate.setHours(0, 0, 0, 0);
     var tasksByDate = loadTasks();
     var recurringTasks = loadRecurringTasks();
+    var overdueRefreshTimer = null;
 
     function padNumber(number) {
       return String(number).padStart(2, '0');
@@ -122,6 +123,22 @@
 
     function sanitizeTaskTitle(title) {
       return title.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim().slice(0, maxTaskTitleLength);
+    }
+
+    function getTaskDeadline(task, dateKey) {
+      if (!task.endTime) return null;
+      var dateParts = dateKey.split('-').map(Number);
+      var timeParts = task.endTime.split(':').map(Number);
+      return new Date(
+        dateParts[0], dateParts[1] - 1, dateParts[2],
+        timeParts[0], timeParts[1]
+      );
+    }
+
+    function isTaskOverdue(task, dateKey, now) {
+      if (task.completed || !task.endTime || dateKey > getDateKey(now)) return false;
+      var deadline = getTaskDeadline(task, dateKey);
+      return deadline && now.getTime() > deadline.getTime();
     }
 
     function sanitizeTaskTime(value) {
@@ -419,16 +436,20 @@
     function renderTasks() {
       var dateKey = getDateKey(selectedDate);
       syncRecurringTasks(dateKey);
-      var today = new Date();
+      var now = new Date();
+      var today = new Date(now);
       today.setHours(0, 0, 0, 0);
       var canCompleteTasks = dateKey === getDateKey(today);
       var selectedDayIsFuture = dateKey > getDateKey(today);
       var tasks = sortTasks(tasksByDate[dateKey] || []);
       var hasTasks = tasks.length > 0;
       var pendingTasks = tasks.filter(function (task) { return !task.completed; }).length;
+      var nextOverdueUpdate = Infinity;
 
       taskList.replaceChildren();
       tasks.forEach(function (task, index) {
+        var isOverdue = isTaskOverdue(task, dateKey, now);
+        var effectivePriority = isOverdue ? 'alta' : (task.priority || 'baixa');
         var item = document.createElement('li');
         var completionLabel = document.createElement('label');
         var checkbox = document.createElement('input');
@@ -442,8 +463,9 @@
         var deleteButton = document.createElement('button');
         var deleteIcon = document.createElement('i');
 
-        item.className = 'task-item task-priority-' + (task.priority || 'baixa');
+        item.className = 'task-item task-priority-' + effectivePriority;
         item.classList.toggle('is-completed', task.completed);
+        item.classList.toggle('is-overdue', isOverdue);
         item.dataset.taskIndex = String(index);
 
         completionLabel.className = 'task-completion';
@@ -469,9 +491,9 @@
         descSpan.textContent = task.description || '';
         descSpan.hidden = !task.description;
 
-        priorityBadge.className = 'task-priority-badge priority-' + (task.priority || 'baixa');
+        priorityBadge.className = 'task-priority-badge priority-' + effectivePriority;
         var priorityLabels = { baixa: 'Baixa', media: 'Média', alta: 'Alta' };
-        priorityBadge.textContent = t(priorityLabels[task.priority] || 'Baixa').toLocaleUpperCase(appLocale());
+        priorityBadge.textContent = t(priorityLabels[effectivePriority] || 'Baixa').toLocaleUpperCase(appLocale());
 
         var titleContainer = document.createElement('div');
         titleContainer.className = 'task-title-container';
@@ -507,7 +529,25 @@
         taskList.appendChild(item);
 
         scheduleDeadlineNotification(task, dateKey);
+
+        if (!task.completed && task.endTime) {
+          var deadline = getTaskDeadline(task, dateKey);
+          if (deadline && deadline.getTime() >= now.getTime()) {
+            nextOverdueUpdate = Math.min(nextOverdueUpdate, deadline.getTime() + 1);
+          }
+        }
       });
+
+      if (overdueRefreshTimer) {
+        window.clearTimeout(overdueRefreshTimer);
+        overdueRefreshTimer = null;
+      }
+      if (nextOverdueUpdate !== Infinity) {
+        overdueRefreshTimer = window.setTimeout(
+          renderTasks,
+          Math.min(nextOverdueUpdate - now.getTime(), 2147483647)
+        );
+      }
 
       taskCount.textContent = pendingTasks === 1
         ? t('Você tem {count} tarefa pendente', { count: pendingTasks })
@@ -569,21 +609,23 @@
     }
 
     function showAddTaskOptions() {
-      app.dialog.create({
+      var dialog = app.dialog.create({
         title: t('Adicionar tarefa'),
         text: t('Escolha como deseja planejar sua tarefa.'),
         buttons: [
-          { text: t('Cancelar') },
           { text: t('Diária'), bold: true },
           { text: t('Regular'), bold: true },
-          { text: t('Tarefa de meta'), bold: true }
+          { text: t('Tarefa de meta'), bold: true },
+          { text: t('Cancelar') }
         ],
         onClick: function (dialog, index) {
-          if (index === 1) window.setTimeout(function () { openTaskModal(false, null); }, 0);
-          else if (index === 2) window.setTimeout(function () { openTaskModal(true, null); }, 0);
-          else if (index === 3) window.setTimeout(openGoalTaskSelector, 0);
+          if (index === 0) window.setTimeout(function () { openTaskModal(false, null); }, 0);
+          else if (index === 1) window.setTimeout(function () { openTaskModal(true, null); }, 0);
+          else if (index === 2) window.setTimeout(openGoalTaskSelector, 0);
         }
-      }).open();
+      });
+      dialog.el.classList.add('task-type-dialog');
+      dialog.open();
     }
 
     function openGoalTaskSelector() {
@@ -1132,6 +1174,9 @@
     });
 
     searchButton.addEventListener('click', searchTasks);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) renderTasks();
+    });
     window.openGoalRoutine = function (goal) {
       var today = new Date();
       today.setHours(0, 0, 0, 0);

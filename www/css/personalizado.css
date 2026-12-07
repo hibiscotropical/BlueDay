@@ -335,6 +335,12 @@ body::-webkit-scrollbar,
 .task-item.task-priority-alta {
     border-left: 4px solid #f44336;
 }
+
+.task-item.is-overdue {
+    border-color: rgb(244 67 54 / 65%);
+    background: rgb(244 67 54 / 14%);
+}
+
 .task-item.task-priority-media {
     border-left: 4px solid #ff9800;
 }
@@ -726,9 +732,16 @@ body::-webkit-scrollbar,
 
 .task-dialog-row {
     display: flex;
+    align-items: flex-start;
     gap: 10px;
     width: 100%;
     box-sizing: border-box;
+}
+
+.task-dialog-row .task-dialog-field label {
+    display: flex;
+    min-height: 2.4em;
+    align-items: flex-end;
 }
 
 .half-field {
@@ -874,6 +887,29 @@ body::-webkit-scrollbar,
 
 .dialog .dialog-button:active {
     background: rgba(8, 122, 240, 0.1) !important;
+}
+
+.dialog.task-type-dialog .dialog-buttons {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.dialog.task-type-dialog .dialog-button {
+    min-width: 0;
+    height: auto !important;
+    min-height: 44px !important;
+    flex: 0 0 auto !important;
+    margin-left: 0 !important;
+    padding: 8px 12px !important;
+    overflow: visible !important;
+    white-space: normal;
+    line-height: 1.2 !important;
+    text-overflow: clip;
+    text-align: left;
 }
 
 /* ==========================================
@@ -2184,6 +2220,11 @@ body::-webkit-scrollbar,
     border-color: #d7e5f0;
     background: #fff;
     color: #17324d;
+}
+
+.app-light-theme .task-item.is-overdue {
+    border-color: #e57373;
+    background: #fff0ef;
 }
 
 .app-light-theme .task-title {
